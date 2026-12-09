@@ -54,6 +54,7 @@ class VoucherCSPSolver:
 
         return True
 
+
     def solve_backtracking(self) -> Tuple[List[Dict], float, float]:
         """Menjalankan Backtracking Search dengan Propagasi Batasan."""
         best_assignment = {}
