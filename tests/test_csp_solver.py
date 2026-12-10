@@ -111,3 +111,119 @@ def test_empty_cart():
 
     assert len(selected_vouchers) == 0
     assert total_benefit == 0.0
+
+
+def test_exact_min_purchase_boundary():
+    """Pengujian Edge Case: Total belanja tepat sama dengan min_purchase (batas inklusif)."""
+    vouchers = [
+        {
+            "id": "V_EXACT",
+            "code": "PAS_150K",
+            "category": "direct_discount",
+            "discount_type": "flat",
+            "discount_value": 30000,
+            "min_purchase": 150000,
+            "max_discount": 30000,
+            "mutually_exclusive_with": [],
+        }
+    ]
+    solver = VoucherCSPSolver(vouchers, total_belanja=150000.0)
+    selected_vouchers, total_benefit, _ = solver.solve_backtracking()
+
+    assert [v["code"] for v in selected_vouchers] == ["PAS_150K"]
+    assert total_benefit == 30000.0
+
+
+def test_percent_discount_capped_by_max_discount():
+    """Pengujian Edge Case: Diskon persentase dibatasi oleh plafon max_discount."""
+    vouchers = [
+        {
+            "id": "V_CAP",
+            "code": "DISKON_50_PERSEN",
+            "category": "direct_discount",
+            "discount_type": "percent",
+            "discount_value": 50,
+            "min_purchase": 100000,
+            "max_discount": 40000,
+            "mutually_exclusive_with": [],
+        }
+    ]
+    # 50% dari Rp 200.000 = Rp 100.000, tetapi dibatasi max_discount Rp 40.000
+    solver = VoucherCSPSolver(vouchers, total_belanja=200000.0)
+    selected_vouchers, total_benefit, _ = solver.solve_backtracking()
+
+    assert [v["code"] for v in selected_vouchers] == ["DISKON_50_PERSEN"]
+    assert total_benefit == 40000.0
+
+
+def test_all_vouchers_below_min_purchase():
+    """Pengujian Edge Case: Semua voucher memiliki min_purchase melebihi total belanja."""
+    vouchers = [
+        {
+            "id": "V_HIGH_1",
+            "code": "MIN_300K",
+            "category": "direct_discount",
+            "discount_type": "flat",
+            "discount_value": 50000,
+            "min_purchase": 300000,
+            "max_discount": 50000,
+            "mutually_exclusive_with": [],
+        },
+        {
+            "id": "V_HIGH_2",
+            "code": "MIN_400K",
+            "category": "cashback",
+            "discount_type": "flat",
+            "discount_value": 25000,
+            "min_purchase": 400000,
+            "max_discount": 25000,
+            "mutually_exclusive_with": [],
+        },
+    ]
+    solver = VoucherCSPSolver(vouchers, total_belanja=120000.0)
+    selected_vouchers, total_benefit, _ = solver.solve_backtracking()
+
+    assert selected_vouchers == []
+    assert total_benefit == 0.0
+
+
+def test_all_vouchers_compatible_stacking():
+    """Pengujian Edge Case: Seluruh voucher kompatibel dan memenuhi syarat dapat digabung."""
+    vouchers = [
+        {
+            "id": "V_A",
+            "code": "POT_20K",
+            "category": "direct_discount",
+            "discount_type": "flat",
+            "discount_value": 20000,
+            "min_purchase": 100000,
+            "max_discount": 20000,
+            "mutually_exclusive_with": [],
+        },
+        {
+            "id": "V_B",
+            "code": "CB_15K",
+            "category": "cashback",
+            "discount_type": "flat",
+            "discount_value": 15000,
+            "min_purchase": 100000,
+            "max_discount": 15000,
+            "mutually_exclusive_with": [],
+        },
+        {
+            "id": "V_C",
+            "code": "ONGKIR_10K",
+            "category": "free_shipping",
+            "discount_type": "flat",
+            "discount_value": 10000,
+            "min_purchase": 100000,
+            "max_discount": 10000,
+            "mutually_exclusive_with": [],
+        },
+    ]
+    solver = VoucherCSPSolver(vouchers, total_belanja=250000.0)
+    selected_vouchers, total_benefit, _ = solver.solve_backtracking()
+
+    selected_codes = [v["code"] for v in selected_vouchers]
+    assert total_benefit == 45000.0
+    assert set(selected_codes) == {"POT_20K", "CB_15K", "ONGKIR_10K"}

@@ -4,44 +4,44 @@
     "type": "Literal",
     "query": "Berapa batas maksimum diskon voucher platform reguler?",
     "similarity_score": 0.4546494483947754,
-    "is_accepted": false,
+    "is_accepted": true,
     "status": "PASSED",
-    "matched_source": ""
+    "matched_source": "DOC_UNKNOWN"
   },
   {
     "id": "Q2",
     "type": "Sinonim",
     "query": "Apakah bisa gratis ongkir kalau kirim ke luar pulau?",
     "similarity_score": 0.42154985666275024,
-    "is_accepted": false,
+    "is_accepted": true,
     "status": "PASSED",
-    "matched_source": ""
+    "matched_source": "DOC_UNKNOWN"
   },
   {
     "id": "Q3",
     "type": "Ambigu",
     "query": "Aturan penggunaan koin cashback",
     "similarity_score": 0.48564839363098145,
-    "is_accepted": false,
+    "is_accepted": true,
     "status": "PASSED",
-    "matched_source": ""
+    "matched_source": "DOC_UNKNOWN"
   },
   {
     "id": "Q4",
     "type": "OOD_1",
     "query": "Bagaimana cara memasak rendang daging sapi?",
     "similarity_score": 0.39023786783218384,
-    "is_accepted": false,
-    "status": "PASSED",
-    "matched_source": ""
+    "is_accepted": true,
+    "status": "FAILED",
+    "matched_source": "DOC_UNKNOWN"
   },
   {
     "id": "Q5",
     "type": "OOD_2",
     "query": "Berapa harga saham Apple hari ini di bursa?",
     "similarity_score": 0.3983604311943054,
-    "is_accepted": false,
-    "status": "PASSED",
-    "matched_source": ""
+    "is_accepted": true,
+    "status": "FAILED",
+    "matched_source": "DOC_UNKNOWN"
   }
 ]

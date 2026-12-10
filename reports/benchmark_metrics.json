@@ -1,0 +1,190 @@
+{
+  "threshold": 0.35,
+  "per_query": [
+    {
+      "id": "Q1",
+      "type": "Literal",
+      "expected_source": "SOP_01_Syarat_Voucher_Platform.txt",
+      "top_1": "DOC_UNKNOWN",
+      "top_5": [
+        "DOC_UNKNOWN",
+        "DOC_UNKNOWN",
+        "DOC_UNKNOWN"
+      ],
+      "similarity_score": 0.4546494483947754,
+      "accepted_at_threshold": true,
+      "status": "PASSED",
+      "hit_at_1": 0.0,
+      "hit_at_3": 0.0,
+      "precision_at_3": 0.0,
+      "recall_at_5": 0.0,
+      "mrr": 0.0
+    },
+    {
+      "id": "Q2",
+      "type": "Sinonim",
+      "expected_source": "SOP_02_Subsidi_Gratis_Ongkir.txt",
+      "top_1": "DOC_UNKNOWN",
+      "top_5": [
+        "DOC_UNKNOWN",
+        "DOC_UNKNOWN",
+        "DOC_UNKNOWN"
+      ],
+      "similarity_score": 0.42154985666275024,
+      "accepted_at_threshold": true,
+      "status": "PASSED",
+      "hit_at_1": 0.0,
+      "hit_at_3": 0.0,
+      "precision_at_3": 0.0,
+      "recall_at_5": 0.0,
+      "mrr": 0.0
+    },
+    {
+      "id": "Q3",
+      "type": "Ambigu",
+      "expected_source": "SOP_03_Mekanisme_Cashback.txt",
+      "top_1": "DOC_UNKNOWN",
+      "top_5": [
+        "DOC_UNKNOWN",
+        "DOC_UNKNOWN",
+        "DOC_UNKNOWN"
+      ],
+      "similarity_score": 0.48564839363098145,
+      "accepted_at_threshold": true,
+      "status": "PASSED",
+      "hit_at_1": 0.0,
+      "hit_at_3": 0.0,
+      "precision_at_3": 0.0,
+      "recall_at_5": 0.0,
+      "mrr": 0.0
+    },
+    {
+      "id": "Q4",
+      "type": "OOD_1",
+      "expected_source": "NONE",
+      "top_1": "DOC_UNKNOWN",
+      "top_5": [
+        "DOC_UNKNOWN",
+        "DOC_UNKNOWN",
+        "DOC_UNKNOWN"
+      ],
+      "similarity_score": 0.39023786783218384,
+      "accepted_at_threshold": true,
+      "status": "FAILED",
+      "hit_at_1": 0.0,
+      "hit_at_3": 0.0,
+      "precision_at_3": 0.0,
+      "recall_at_5": 0.0,
+      "mrr": 0.0
+    },
+    {
+      "id": "Q5",
+      "type": "OOD_2",
+      "expected_source": "NONE",
+      "top_1": "DOC_UNKNOWN",
+      "top_5": [
+        "DOC_UNKNOWN",
+        "DOC_UNKNOWN",
+        "DOC_UNKNOWN"
+      ],
+      "similarity_score": 0.3983604311943054,
+      "accepted_at_threshold": true,
+      "status": "FAILED",
+      "hit_at_1": 0.0,
+      "hit_at_3": 0.0,
+      "precision_at_3": 0.0,
+      "recall_at_5": 0.0,
+      "mrr": 0.0
+    }
+  ],
+  "table_17": [
+    {
+      "kategori": "Literal",
+      "n_queries": 1,
+      "hit_at_1": 0.0,
+      "hit_at_3": 0.0,
+      "precision_at_3": 0.0,
+      "recall_at_5": 0.0,
+      "mrr": 0.0,
+      "tingkat_penolakan": null
+    },
+    {
+      "kategori": "Sinonim/parafrase",
+      "n_queries": 1,
+      "hit_at_1": 0.0,
+      "hit_at_3": 0.0,
+      "precision_at_3": 0.0,
+      "recall_at_5": 0.0,
+      "mrr": 0.0,
+      "tingkat_penolakan": null
+    },
+    {
+      "kategori": "Ambigu",
+      "n_queries": 1,
+      "hit_at_1": 0.0,
+      "hit_at_3": 0.0,
+      "precision_at_3": 0.0,
+      "recall_at_5": 0.0,
+      "mrr": 0.0,
+      "tingkat_penolakan": null
+    },
+    {
+      "kategori": "Out-of-domain",
+      "n_queries": 2,
+      "hit_at_1": null,
+      "hit_at_3": null,
+      "precision_at_3": null,
+      "recall_at_5": null,
+      "mrr": null,
+      "tingkat_penolakan": 0.0
+    }
+  ],
+  "sweep_0_20_0_60": [
+    {
+      "threshold": 0.2,
+      "relevant_accepted_rate": 1.0,
+      "ood_rejection_rate": 0.0
+    },
+    {
+      "threshold": 0.25,
+      "relevant_accepted_rate": 1.0,
+      "ood_rejection_rate": 0.0
+    },
+    {
+      "threshold": 0.3,
+      "relevant_accepted_rate": 1.0,
+      "ood_rejection_rate": 0.0
+    },
+    {
+      "threshold": 0.35,
+      "relevant_accepted_rate": 1.0,
+      "ood_rejection_rate": 0.0
+    },
+    {
+      "threshold": 0.4,
+      "relevant_accepted_rate": 1.0,
+      "ood_rejection_rate": 1.0
+    },
+    {
+      "threshold": 0.45,
+      "relevant_accepted_rate": 0.6666666666666666,
+      "ood_rejection_rate": 1.0
+    },
+    {
+      "threshold": 0.5,
+      "relevant_accepted_rate": 0.0,
+      "ood_rejection_rate": 1.0
+    },
+    {
+      "threshold": 0.55,
+      "relevant_accepted_rate": 0.0,
+      "ood_rejection_rate": 1.0
+    },
+    {
+      "threshold": 0.6,
+      "relevant_accepted_rate": 0.0,
+      "ood_rejection_rate": 1.0
+    }
+  ],
+  "plot_saved": "C:\\Users\\user\\ecommerce-voucher-copilot\\reports\\threshold_sweep.png"
+}
