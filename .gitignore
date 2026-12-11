@@ -12,3 +12,4 @@ wheels/
 vector_store/
 chroma_db/
 Data/cleaned/
+.env
