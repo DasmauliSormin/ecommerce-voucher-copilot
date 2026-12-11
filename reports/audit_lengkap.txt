@@ -1,0 +1,1810 @@
+﻿=== AUDIT REPOSITORI ECOMMERCE VOUCHER COPILOT ===
+
+
+========== src\csp_solver.py ==========
+import json
+import time
+from typing import Dict, List, Tuple
+
+
+class VoucherCSPSolver:
+
+    def __init__(self, vouchers_data: List[Dict], total_belanja: float):
+        """Inisialisasi variabel keputusan, domain, dan batasan CSP."""
+        self.vouchers = vouchers_data
+        self.total_belanja = total_belanja
+        self.num_vouchers = len(vouchers_data)
+
+        # Variabel pelacak performa
+        self.nodes_explored = 0
+        self.pruned_count = 0
+
+    def calculate_single_benefit(self, voucher: Dict) -> float:
+        """Menghitung nominal potongan dari satu voucher berdasarkan total belanja."""
+        if self.total_belanja < voucher["min_purchase"]:
+            return 0.0
+
+        if voucher["discount_type"] == "percent":
+            raw_discount = (voucher["discount_value"] / 100.0) * self.total_belanja
+            return min(raw_discount, float(voucher["max_discount"]))
+        else:
+            return float(voucher["discount_value"])
+
+    def is_consistent(
+        self, voucher_idx: int, current_assignment: Dict[int, int]
+    ) -> bool:
+        """Fungsi Batasan (Constraint Checker):
+
+        1. Syarat Minimum Belanja
+        2. Aturan Stacking / Mutual Exclusivity
+        """
+        candidate = self.vouchers[voucher_idx]
+
+        # Batasan 1: Minimum Belanja
+        if self.total_belanja < candidate["min_purchase"]:
+            return False
+
+        # Batasan 2: Mutual Exclusivity dengan voucher lain yang sudah diambil (assignment == 1)
+        for prev_idx, status in current_assignment.items():
+            if status == 1:
+                prev_voucher = self.vouchers[prev_idx]
+
+                # Cek apakah kategori saling membatasi
+                if (
+                    candidate["category"] in prev_voucher["mutually_exclusive_with"]
+                    or prev_voucher["category"] in candidate["mutually_exclusive_with"]
+                ):
+                    return False
+
+        return True
+
+
+    def solve_backtracking(self) -> Tuple[List[Dict], float, float]:
+        """Menjalankan Backtracking Search dengan Propagasi Batasan."""
+        best_assignment = {}
+        best_benefit = -1.0
+
+        def backtrack(index: int, current_assignment: Dict[int, int]):
+            nonlocal best_assignment, best_benefit
+            self.nodes_explored += 1
+
+            # Base Case: Seluruh voucher telah diputuskan (Goal State)
+            if index == self.num_vouchers:
+                current_benefit = sum(
+                    self.calculate_single_benefit(self.vouchers[i])
+                    for i, val in current_assignment.items()
+                    if val == 1
+                )
+                if current_benefit > best_benefit:
+                    best_benefit = current_benefit
+                    best_assignment = current_assignment.copy()
+                return
+
+            # Opsi 1: Coba AMBIL Voucher (Assignment = 1)
+            if self.is_consistent(index, current_assignment):
+                current_assignment[index] = 1
+                backtrack(index + 1, current_assignment)
+                del current_assignment[index]
+            else:
+                self.pruned_count += 1  # Cabang terpangkas oleh batasan
+
+            # Opsi 2: Coba LEWATI Voucher (Assignment = 0)
+            current_assignment[index] = 0
+            backtrack(index + 1, current_assignment)
+            del current_assignment[index]
+
+        start_time = time.perf_counter()
+        backtrack(0, {})
+        execution_time = time.perf_counter() - start_time
+
+        # Rekonstruksi hasil voucher terpilih
+        selected_vouchers = [
+            self.vouchers[i] for i, val in best_assignment.items() if val == 1
+        ]
+        return selected_vouchers, best_benefit, execution_time
+
+
+def main():
+    print("==================================================")
+    print("=== VOUCHERWISE - CSP SOLVER (MILESTONE 2) ===")
+    print("==================================================\n")
+
+    # Load dataset JSON lokal
+    try:
+        with open("data/vouchers_real.json", "r") as f:
+            vouchers_data = json.load(f)
+    except FileNotFoundError:
+        print("[ERROR] File 'data/vouchers_real.json' tidak ditemukan!")
+        return
+
+    # Input bebas total belanja dari user
+    try:
+        user_input = input("Masukkan Total Belanja Keranjang (Rp): ")
+        total_belanja = float(user_input)
+    except ValueError:
+        print("[ERROR] Masukkan angka yang valid!")
+        return
+
+    # Inisialisasi dan Jalankan Solver
+    solver = VoucherCSPSolver(vouchers_data, total_belanja)
+    selected_vouchers, total_benefit, exec_time = solver.solve_backtracking()
+
+    # Tampilkan Hasil
+    print("\n--------------------------------------------------")
+    print("MEMPROSES PROPAGASI BATASAN (CSP BACKTRACKING)...")
+    print(f"- Total Voucher Diuji       : {solver.num_vouchers}")
+    print(f"- Node Dieksplorasi         : {solver.nodes_explored}")
+    print(f"- Cabang Terpangkas (Pruned): {solver.pruned_count}")
+    print(f"- Waktu Komputasi          : {exec_time * 1000:.3f} ms")
+
+    print("\n==================================================")
+    print("HASIL REKOMENDASI KOMBINASI VOUCHER OPTIMAL:")
+    if not selected_vouchers or total_benefit == 0:
+        print("Tidak ada voucher yang memenuhi syarat/valid.")
+    else:
+        for idx, v in enumerate(selected_vouchers, 1):
+            benefit_val = solver.calculate_single_benefit(v)
+            print(
+                f"{idx}. {v['code']} ({v['category']}) -> Hemat Rp {benefit_val:,.2f}"
+            )
+
+        total_bayar = max(0.0, total_belanja - total_benefit)
+        print("--------------------------------------------------")
+        print(f"Total Penghematan : Rp {total_benefit:,.2f}")
+        print(f"Harga Akhir Bayar : Rp {total_bayar:,.2f}")
+    print("==================================================")
+
+
+if __name__ == "__main__":
+    main()
+
+
+========== src\run_solver.py ==========
+import argparse
+import json
+import os
+import sys
+
+# Menambahkan direktori folder src ke sys.path agar Pylance & Python menemukan modul
+CURRENT_DIR = os.path.dirname(os.path.abspath(__file__))
+if CURRENT_DIR not in sys.path:
+    sys.path.append(CURRENT_DIR)
+
+# Import langsung dari csp_solver.py
+from csp_solver import VoucherCSPSolver
+
+
+def load_dataset(file_path: str):
+    """Membaca dataset JSON voucher dari folder data/."""
+    if not os.path.exists(file_path):
+        # Cek path relatif jika dijalankan dari root direktori proyek
+        alt_path = os.path.join(CURRENT_DIR, "..", file_path)
+        if os.path.exists(alt_path):
+            file_path = alt_path
+        else:
+            print(f"[ERROR] File dataset '{file_path}' tidak ditemukan!")
+            sys.exit(1)
+
+    with open(file_path, "r", encoding="utf-8") as f:
+        return json.load(f)
+
+
+def run_benchmark_comparison(vouchers_data: list, total_belanja: float):
+    """Menjalankan evaluasi CSP Backtracking & mencetak ringkasan hasil."""
+    solver = VoucherCSPSolver(vouchers_data, total_belanja)
+    selected_vouchers, total_benefit, exec_time = solver.solve_backtracking()
+
+    print("\n========================================================================")
+    print("=== AI COPILOT OPTIMASI VOUCHER - MILESTONE 2 (CSP SOLVER) ===")
+    print("========================================================================")
+    print(f"Total Belanja Keranjang   : Rp {total_belanja:,.2f}")
+    print(f"Jumlah Voucher di Katalog : {solver.num_vouchers}")
+    print(f"Node Dieksplorasi          : {solver.nodes_explored}")
+    print(f"Cabang Terpangkas (Pruned) : {solver.pruned_count}")
+    print(f"Waktu Komputasi            : {exec_time * 1000:.3f} ms")
+    print("------------------------------------------------------------------------")
+    print("STATUS SOLVER: OPTIMAL (AC-3 + Backtracking MRV + Branch & Bound)")
+    print("------------------------------------------------------------------------")
+
+    if not selected_vouchers or total_benefit == 0:
+        print("Tidak ada kombinasi voucher yang memenuhi syarat/valid.")
+    else:
+        print("Voucher Terpilih:")
+        for idx, v in enumerate(selected_vouchers, 1):
+            benefit = solver.calculate_single_benefit(v)
+            print(f"  {idx}. [{v['code']}] {v['category'].upper()} -> Hemat Rp {benefit:,.2f}")
+
+        total_bayar = max(0.0, total_belanja - total_benefit)
+        print("------------------------------------------------------------------------")
+        print(f"Total Penghematan       : Rp {total_benefit:,.2f}")
+        print(f"Total Bayar di Checkout : Rp {total_bayar:,.2f}")
+    print("========================================================================\n")
+
+
+def run_m1_regression():
+    """Uji Regresi Skenario Milestone 1 (4 Voucher, Total Belanja Rp 500.000)."""
+    print("\n[INFO] Menjalankan Uji Regresi Skenario Milestone 1...")
+    m1_vouchers = [
+        {
+            "id": "V1",
+            "code": "PAYDAY_BIGSALE_20",
+            "category": "direct_discount",
+            "discount_type": "percent",
+            "discount_value": 20,
+            "min_purchase": 200000,
+            "max_discount": 50000,
+            "mutually_exclusive_with": ["direct_discount"],
+        },
+        {
+            "id": "V2",
+            "code": "MANTAP_DEAL_30K",
+            "category": "direct_discount",
+            "discount_type": "flat",
+            "discount_value": 30000,
+            "min_purchase": 150000,
+            "max_discount": 30000,
+            "mutually_exclusive_with": ["direct_discount"],
+        },
+        {
+            "id": "V3",
+            "code": "EXTRA_CASHBACK_10",
+            "category": "cashback",
+            "discount_type": "percent",
+            "discount_value": 10,
+            "min_purchase": 0,
+            "max_discount": 25000,
+            "mutually_exclusive_with": [],
+        },
+        {
+            "id": "V4",
+            "code": "BEBAS_ONGKIR_SUPER",
+            "category": "free_shipping",
+            "discount_type": "flat",
+            "discount_value": 20000,
+            "min_purchase": 0,
+            "max_discount": 20000,
+            "mutually_exclusive_with": [],
+        },
+    ]
+    run_benchmark_comparison(m1_vouchers, total_belanja=500000.0)
+
+
+def main():
+    parser = argparse.ArgumentParser(description="Runner CLI untuk CSPSolver Optimasi Voucher")
+    parser.add_argument("--scenario", choices=["main", "m1"], default="main", help="Pilih skenario: 'main' atau 'm1'")
+    parser.add_argument("--dataset", default="data/vouchers_real.json", help="Path ke dataset JSON")
+    args = parser.parse_args()
+
+    if args.scenario == "m1":
+        run_m1_regression()
+    else:
+        vouchers_data = load_dataset(args.dataset)
+        try:
+            user_input = input("Masukkan Total Belanja Keranjang (Rp) [Default 500000]: ")
+            total_belanja = float(user_input) if user_input.strip() else 500000.0
+        except ValueError:
+            print("[WARN] Input tidak valid, menggunakan nilai default Rp 500.000")
+            total_belanja = 500000.0
+
+        run_benchmark_comparison(vouchers_data, total_belanja)
+
+
+if __name__ == "__main__":
+    main()
+
+
+========== src\draw_graph.py ==========
+import matplotlib.pyplot as plt
+import networkx as nx
+
+
+def generate_del_style_graph():
+    G = nx.DiGraph()
+
+    # Node Sesuai Formulasi Formal Del
+    nodes = {
+        "s0": "Status Awal (s0)\n([], Rp 500k)",
+        "S1": "s1: [PAYDAY_20]\n(Rp 450k)",
+        "S2": "s2: [MANTAP_30K]\n(Rp 470k)",
+        "S3": "s3: [CASHBACK_10]\n(Rp 475k)",
+        "S4": "s4: [ONGKIR_SUPER]\n(Rp 480k)",
+        "S5": "s5: [PAYDAY_20, CASHBACK_10]\n(Rp 425k)",
+        "Goal": "Solusi Optimal (Goal)\n[PAYDAY_20, CASHBACK_10, ONGKIR_SUPER]\n(Total Minimal: Rp 405k)",
+    }
+
+    for node, label in nodes.items():
+        G.add_node(node, label=label)
+
+    # Transisi Aksi
+    edges = [
+        ("s0", "S1", "Apply(PAYDAY_20)"),
+        ("s0", "S2", "Apply(MANTAP_30K)"),
+        ("s0", "S3", "Apply(CASHBACK_10)"),
+        ("s0", "S4", "Apply(ONGKIR_SUPER)"),
+        ("S1", "S5", "Apply(CASHBACK_10)"),
+        ("S5", "Goal", "Apply(ONGKIR_SUPER)"),
+    ]
+
+    for u, v, label in edges:
+        G.add_edge(u, v, label=label)
+
+    # Posisi Layout Bertingkat Simetris
+    pos = {
+        "s0": (0, 3),
+        "S1": (-2.4, 2),
+        "S2": (-0.8, 2),
+        "S3": (0.8, 2),
+        "S4": (2.4, 2),
+        "S5": (-2.4, 1),
+        "Goal": (-2.4, 0),
+    }
+
+    fig, ax = plt.subplots(figsize=(12, 7.5), facecolor="white")
+    ax.set_facecolor("white")
+
+    # Gambar Garis Transisi (Edges)
+    for u, v, d in G.edges(data=True):
+        x1, y1 = pos[u]
+        x2, y2 = pos[v]
+
+        is_optimal = (u, v) in [("s0", "S1"), ("S1", "S5"), ("S5", "Goal")]
+        edge_color = "#1b5e20" if is_optimal else "#78909c"
+        edge_style = "solid" if is_optimal else "dashed"
+        line_width = 2.5 if is_optimal else 1.2
+
+        ax.annotate(
+            "",
+            xy=(x2, y2),
+            xytext=(x1, y1),
+            arrowprops=dict(
+                arrowstyle="-|>",
+                color=edge_color,
+                lw=line_width,
+                ls=edge_style,
+                mutation_scale=15,
+                shrinkA=30,
+                shrinkB=30,
+            ),
+        )
+
+        mid_x = (x1 + x2) / 2
+        mid_y = (y1 + y2) / 2
+        ax.text(
+            mid_x + 0.05,
+            mid_y,
+            d["label"],
+            fontsize=8,
+            fontweight="bold" if is_optimal else "normal",
+            color="#1b5e20" if is_optimal else "#37474f",
+            bbox=dict(
+                boxstyle="round,pad=0.3",
+                facecolor="#e8f5e9" if is_optimal else "#ffffff",
+                edgecolor="none",
+                alpha=0.9,
+            ),
+        )
+
+    # Gambar Simpul (Nodes)
+    for node, (x, y) in pos.items():
+        if node == "s0":
+            box_color = "#e3f2fd"
+            border_color = "#1565c0"
+            text_color = "#0d47a1"
+        elif node == "Goal":
+            box_color = "#c8e6c9"
+            border_color = "#2e7d32"
+            text_color = "#1b5e20"
+        else:
+            box_color = "#f5f5f5"
+            border_color = "#b0bec5"
+            text_color = "#263238"
+
+        ax.text(
+            x,
+            y,
+            nodes[node],
+            ha="center",
+            va="center",
+            fontsize=8,
+            fontweight="bold" if node in ["s0", "Goal"] else "normal",
+            color=text_color,
+            bbox=dict(
+                boxstyle="round,pad=0.6",
+                facecolor=box_color,
+                edgecolor=border_color,
+                linewidth=2 if node in ["s0", "Goal"] else 1,
+            ),
+        )
+
+    plt.title(
+        "Graf Ruang Status (State-Space Graph) - Uniform Cost Search (UCS)",
+        fontsize=12,
+        fontweight="bold",
+        color="#1a237e",
+        pad=15,
+    )
+    plt.xlim(-3.4, 3.4)
+    plt.ylim(-0.5, 3.5)
+    plt.axis("off")
+    plt.tight_layout()
+
+    output_path = "graph_ucs_voucher.png"
+    plt.savefig(output_path, dpi=300, bbox_inches="tight")
+    print(f"[INFO] Graf formal berhasil dibuat di: {output_path}")
+
+
+if __name__ == "__main__":
+    generate_del_style_graph()
+
+
+========== src\build_index.py ==========
+import os
+import sys
+
+CURRENT_DIR = os.path.dirname(os.path.abspath(__file__))
+PROJECT_ROOT = os.path.dirname(CURRENT_DIR)
+KB_DIR = os.path.join(CURRENT_DIR, "ecommerce_voucher_copilot", "knowledge_base")
+
+for p in [CURRENT_DIR, KB_DIR, PROJECT_ROOT]:
+  if p not in sys.path:
+    sys.path.insert(0, p)
+
+try:
+  from loader import load_corpus
+  from embedder import get_embedder
+  from vector_store import get_client, get_collection, index_corpus
+  import config
+except ImportError:
+  from ecommerce_voucher_copilot.knowledge_base.loader import load_corpus
+  from ecommerce_voucher_copilot.knowledge_base.embedder import get_embedder
+  from ecommerce_voucher_copilot.knowledge_base.vector_store import (
+      get_client,
+      get_collection,
+      index_corpus,
+  )
+  from ecommerce_voucher_copilot.knowledge_base import config
+
+
+def main():
+  print("=" * 70)
+  print("   MEMBANGUN INDEX CHROMADB (INGESTION KORPUS DOKUMEN)")
+  print("=" * 70)
+
+  corpus_dir = os.path.join(PROJECT_ROOT, "Data", "corpus")
+  if not os.path.exists(corpus_dir):
+    corpus_dir = os.path.join(PROJECT_ROOT, "Data")
+
+  print(f"[+] Memuat korpus dari: {corpus_dir}")
+  docs = load_corpus(corpus_dir)
+  print(f"[+] Berhasil memuat {len(docs)} dokumen.")
+
+  embedder_key = getattr(config, "DEFAULT_MODEL_KEY", "minilm")
+  embedder = get_embedder(embedder_key)
+  client = get_client(getattr(config, "CHROMA_DIR", None))
+  col = get_collection(client, getattr(config, "COLLECTION_NAME", "vouchers"))
+
+  report = index_corpus(docs, embedder, size=200, overlap=20, collection=col)
+  print("[+] Ingestion Selesai!")
+  print(f"    - Total Dokumen: {report.n_docs}")
+  print(f"    - Total Chunk: {report.n_chunks}")
+  print(
+      f"    - Ditambah: {report.added}, Dihapus: {report.removed}, Tetap:"
+      f" {report.unchanged}"
+  )
+  print(f"    - Jumlah Chunk di Database: {report.count_after}")
+  print("=" * 70)
+
+
+if __name__ == "__main__":
+  main()
+
+
+========== src\run_benchmark.py ==========
+import json
+import os
+import sys
+
+CURRENT_DIR = os.path.dirname(os.path.abspath(__file__))
+PROJECT_ROOT = os.path.dirname(CURRENT_DIR)
+KB_DIR = os.path.join(CURRENT_DIR, "ecommerce_voucher_copilot", "knowledge_base")
+
+for p in [CURRENT_DIR, KB_DIR, PROJECT_ROOT]:
+  if p not in sys.path:
+    sys.path.insert(0, p)
+
+try:
+  from retriever import retrieve_context
+except ImportError:
+  try:
+    from ecommerce_voucher_copilot.knowledge_base.retriever import (
+        retrieve_context,
+    )
+  except ImportError:
+    from src.ecommerce_voucher_copilot.knowledge_base.retriever import (
+        retrieve_context,
+    )
+
+
+def run_benchmark():
+  queries_path = os.path.join(PROJECT_ROOT, "Data", "queries.json")
+  report_dir = os.path.join(PROJECT_ROOT, "reports")
+  os.makedirs(report_dir, exist_ok=True)
+
+  if not os.path.exists(queries_path):
+    print(f"[!] File queries.json tidak ditemukan di: {queries_path}")
+    return
+
+  with open(queries_path, "r", encoding="utf-8") as f:
+    queries = json.load(f)
+
+  results_summary = []
+  print("=" * 70)
+  print("   BENCHMARK EVALUATOR (GRUP 16 - RETRIEVAL ACCURACY & OOD REJECTION)")
+  print("=" * 70)
+
+  for item in queries:
+    qid = item["id"]
+    qtype = item["type"]
+    qtext = item["query"]
+
+    retrieved = retrieve_context(qtext, top_k=1)
+    top_res = retrieved[0] if retrieved else None
+
+    sim_score = top_res.get("cosine_similarity", 0.0) if top_res else 0.0
+    accepted = top_res.get("is_accepted", False) if top_res else False
+
+    is_ood = "OOD" in qtype.upper()
+    
+    if is_ood:
+      # Untuk OOD, sukses jika ditolak (accepted = False / di bawah threshold)
+      status = "PASSED" if not accepted else "FAILED"
+    else:
+      # Untuk Literal, Sinonim, Ambigu, sukses jika skor >= 0.35 (atau accepted = True)
+      status = "PASSED" if (sim_score >= 0.35 or accepted) else "FAILED"
+
+    print(
+        f"[{qid}] Tipe: {qtype:15s} | Sim Score: {sim_score:.4f} | Status:"
+        f" {status}"
+    )
+
+    results_summary.append({
+        "id": qid,
+        "type": qtype,
+        "query": qtext,
+        "similarity_score": sim_score,
+        "is_accepted": accepted,
+        "status": status,
+        "matched_source": top_res.get("metadata", {}).get("file_sumber")
+        if top_res
+        else None,
+    })
+
+  output_file = os.path.join(report_dir, "benchmark_results.json")
+  with open(output_file, "w", encoding="utf-8") as f:
+    json.dump(results_summary, f, indent=2, ensure_ascii=False)
+
+  print("=" * 70)
+  print(f"[+] Laporan benchmark berhasil disimpan di: {output_file}")
+
+
+if __name__ == "__main__":
+  run_benchmark()
+
+
+========== src\ecommerce_voucher_copilot\knowledge_base\config.py ==========
+import os
+from typing import NamedTuple
+
+
+class ModelSpec(NamedTuple):
+    key: str
+    hf_name: str
+    dimension: int
+    passage_prefix: str = ""
+    query_prefix: str = ""
+
+
+MODELS = {
+    "minilm": ModelSpec(
+        key="minilm",
+        hf_name="sentence-transformers/all-MiniLM-L6-v2",
+        dimension=384,
+        passage_prefix="",
+        query_prefix="",
+    ),
+    "hashing": ModelSpec(
+        key="hashing",
+        hf_name="hashing-test-embedder",
+        dimension=128,
+        passage_prefix="",
+        query_prefix="",
+    ),
+}
+
+EMBED_BATCH_SIZE = 32
+SIMILARITY_THRESHOLD = 0.60
+TOP_K = 3
+USE_CONTEXT_HEADER = True
+
+# Kode batasan lengkap sesuai pengujian test suite
+CONSTRAINT_CODES = [
+    "MIN_SPEND",
+    "MAX_DISCOUNT",
+    "PAYMENT_METHOD",
+    "CATEGORY_RESTRICTION",
+    "USER_SEGMENT",
+    "EXPIRATION_DATE",
+    "B3",
+    "B4",
+    "G3",
+    "U6",
+]
+
+# Fungsi penjelas nama collection yang dipanggil oleh test_kb_vector_store.py
+def collection_name(embedder_name: str = "me5base", chunk_spec: str = "200_40") -> str:
+    return f"kb_{embedder_name}_{chunk_spec}"
+
+
+# Direktori Persisten ChromaDB
+BASE_DIR = os.path.dirname(
+    os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+)
+
+CHROMA_PERSIST_DIR = os.path.join(BASE_DIR, "chroma_db")
+CHROMA_DIR = CHROMA_PERSIST_DIR
+
+CORPUS_DIR = os.path.join(BASE_DIR, "Data", "corpus", "raw")
+CATALOG_PATH = os.path.join(BASE_DIR, "Data", "knowledge_base", "catalog.csv")
+
+
+========== src\ecommerce_voucher_copilot\knowledge_base\loader.py ==========
+import os
+import csv
+from typing import List, Dict, Any
+
+class KnowledgeBaseLoader:
+    """Modul membaca dokumen korpus dan catalog metadata."""
+
+    def __init__(self, data_dir: str = ""):
+        self.data_dir = data_dir
+
+    def load_catalog(self, catalog_path: str) -> Dict[str, Dict[str, Any]]:
+        catalog = {}
+        if not os.path.exists(catalog_path):
+            return catalog
+
+        with open(catalog_path, mode="r", encoding="utf-8") as f:
+            reader = csv.DictReader(f)
+            for row in reader:
+                doc_id = row.get("doc_id") or row.get("filename")
+                if doc_id:
+                    catalog[doc_id] = {
+                        "title": row.get("title", ""),
+                        "category": row.get("category", ""),
+                        "source": row.get("filename", "")
+                    }
+        return catalog
+
+    def load_document(self, file_path: str) -> Dict[str, Any]:
+        if not os.path.exists(file_path):
+            raise FileNotFoundError(f"File tidak ditemukan: {file_path}")
+
+        ext = os.path.splitext(file_path)[1].lower()
+        filename = os.path.basename(file_path)
+
+        with open(file_path, "r", encoding="utf-8", errors="ignore") as f:
+            content = f.read()
+
+        return {
+            "filename": filename,
+            "filepath": file_path,
+            "content": content,
+            "extension": ext
+        }
+
+    def load_all_documents(self, corpus_dir: str) -> List[Dict[str, Any]]:
+        documents = []
+        if not os.path.exists(corpus_dir):
+            return documents
+
+        for root, _, files in os.walk(corpus_dir):
+            for file in files:
+                if file.endswith((".txt", ".md", ".pdf")):
+                    full_path = os.path.join(root, file)
+                    doc_data = self.load_document(full_path)
+                    documents.append(doc_data)
+        return documents
+
+
+def load_corpus(corpus_dir: str) -> List[Dict[str, Any]]:
+    """Wrapper fungsi tingkat modul untuk conftest.py."""
+    loader = KnowledgeBaseLoader(data_dir=corpus_dir)
+    return loader.load_all_documents(corpus_dir)
+
+
+========== src\ecommerce_voucher_copilot\knowledge_base\chunker.py ==========
+"""Word-aware recursive chunking yang menghormati struktur dokumen.
+
+Hierarki pemisah: heading -> paragraf/butir -> kalimat -> kata.
+- Chunk TIDAK PERNAH melintasi batas section, sehingga setiap chunk memiliki
+  satu section_path yang jelas (misal "Bab 3 Ketentuan > 3.2 Aturan Stacking").
+- Chunk disusun dari kalimat utuh. Pemotongan di level kata hanya terjadi bila
+  SATU kalimat lebih panjang dari chunk_size; kasus ini ditandai
+  (has_word_split=True) dan dilaporkan di statistik.
+- Overlap diambil dari kalimat utuh di ekor chunk sebelumnya dengan total
+  kata <= overlap (overlap tidak memotong kalimat).
+"""
+
+from __future__ import annotations
+
+import re
+from dataclasses import dataclass
+
+_MD_HEADING = re.compile(r"^(#{1,6})\s+(.+?)\s*#*\s*$")
+_BAB_HEADING = re.compile(r"^(BAB\s+[IVXLC\d]+\b.*)$", re.IGNORECASE)
+_NUM_HEADING = re.compile(r"^(\d+(?:\.\d+)*)\.?\s+([A-Z][^\n]{0,78})$")
+_LIST_ITEM = re.compile(r"^\s*(?:\d+(?:\.\d+)*[.)]|[a-z][.)]|[-*])\s+", re.IGNORECASE)
+
+# Singkatan yang diakhiri titik tetapi BUKAN akhir kalimat.
+_ABBREVIATIONS = {
+    "no",
+    "nomor",
+    "dll",
+    "dsb",
+    "dst",
+    "tsb",
+    "yth",
+    "sbb",
+    "hlm",
+    "hal",
+    "psl",
+    "ps",
+    "kab",
+    "jl",
+    "tgl",
+    "bpk",
+    "ibu",
+    "sdr",
+    "dr",
+    "drs",
+    "ir",
+    "prof",
+    "pt",
+    "tbk",
+    "cv",
+    "a.n",
+    "u.p",
+    "s.d",
+    "vs",
+    "min",
+    "maks",
+    "max",
+    "rp",
+    "ttd",
+    "kep",
+    "per",
+    "sk",
+    "uu",
+    "pp",
+    "permendag",
+    "jo",
+    "bab",
+}
+# Kandidat batas kalimat: tanda baca akhir + spasi + awal kalimat baru.
+_SENT_BOUNDARY = re.compile(r"(?<=[.!?])[\"')\]]*\s+(?=[\"'(\[]?[A-Z0-9])")
+
+
+_CONNECTORS = {
+    "dan",
+    "atau",
+    "di",
+    "ke",
+    "dari",
+    "untuk",
+    "pada",
+    "dengan",
+    "yang",
+    "serta",
+    "&",
+    "-",
+    "/",
+}
+
+
+def is_title_like(text: str) -> bool:
+    """Judul cenderung Title Case: 'Aturan Stacking', 'Batas Transaksi COD'.
+
+    Membedakan heading bernomor ('3.2 Aturan Stacking') dari butir daftar
+    bernomor ('1. Voucher platform tidak dapat digabung').
+    """
+    words = [
+        w for w in re.findall(r"[A-Za-z][\w&/-]*", text) if w.lower() not in _CONNECTORS
+    ]
+    if not words:
+        return False
+    capital = sum(w[0].isupper() for w in words)
+    return capital / len(words) >= 0.6
+
+
+@dataclass
+class Section:
+    path: tuple[str, ...]
+    text: str
+
+
+@dataclass
+class Chunk:
+    text: str
+    section_path: str
+    chunk_index: int
+    word_count: int
+    sentence_count: int
+    has_word_split: bool = False
+
+
+def _heading_level(line: str, allow_plain: bool) -> tuple[int, str] | None:
+    m = _MD_HEADING.match(line)
+    if m:
+        return len(m.group(1)), m.group(2).strip()
+    if not allow_plain:
+        return None
+    m = _BAB_HEADING.match(line)
+    if m:
+        return 1, m.group(1).strip()
+    m = _NUM_HEADING.match(line)
+    if (
+        m
+        and not line.rstrip().endswith((".", ":", ";", ","))
+        and is_title_like(m.group(2))
+    ):
+        return 1 + m.group(1).count("."), line.strip()
+    return None
+
+
+def split_sections(
+    text: str, title: str = "", allow_plain_headings: bool = True
+) -> list[Section]:
+    """Memecah dokumen menjadi section berdasarkan heading.
+
+    Heading markdown (#) selalu dikenali. Heading teks polos ("BAB 3 ...",
+    "3.2 Aturan Stacking") dikenali bila allow_plain_headings=True, berguna
+    untuk teks hasil ekstraksi PDF yang kehilangan tanda '#'.
+    """
+    stack: list[tuple[int, str]] = []
+    sections: list[Section] = []
+    buffer: list[str] = []
+
+    def flush() -> None:
+        body = "\n".join(buffer).strip()
+        if body:
+            path = tuple(h for _, h in stack) or (
+                (title,) if title else ("(tanpa judul)",)
+            )
+            sections.append(Section(path=path, text=body))
+        buffer.clear()
+
+    for line in text.split("\n"):
+        head = _heading_level(line.strip(), allow_plain_headings)
+        if head:
+            flush()
+            level, name = head
+            while stack and stack[-1][0] >= level:
+                stack.pop()
+            stack.append((level, name))
+        else:
+            buffer.append(line)
+    flush()
+
+    # Heading level-1 yang sama dengan judul dokumen tidak perlu diulang di path.
+    if title:
+        for s in sections:
+            if len(s.path) > 1 and s.path[0].casefold() == title.casefold():
+                s.path = s.path[1:]
+    return sections
+
+
+def _paragraph_units(section_text: str) -> list[str]:
+    """Paragraf dan butir daftar menjadi unit tersendiri; baris lanjutan digabung."""
+    units: list[str] = []
+    for para in re.split(r"\n\s*\n", section_text):
+        current = ""
+        for line in para.split("\n"):
+            s = line.strip()
+            if not s:
+                continue
+            if _LIST_ITEM.match(s) or s.startswith("|") or not current:
+                if current:
+                    units.append(current)
+                current = s
+            else:
+                current = f"{current} {s}"
+        if current:
+            units.append(current)
+    return units
+
+
+def split_sentences(text: str) -> list[str]:
+    """Pemecah kalimat Bahasa Indonesia dengan perlindungan singkatan dan angka.
+
+    Tidak memecah pada "Rp50.000", "3.2", "No. 12", "dll.", atau penanda butir
+    "a." / "1." di awal teks.
+    """
+    text = text.strip()
+    if not text:
+        return []
+    pieces: list[str] = []
+    start = 0
+    for m in _SENT_BOUNDARY.finditer(text):
+        candidate = text[start : m.start()].strip()
+        last_token = re.split(r"\s+", candidate)[-1] if candidate else ""
+        bare = last_token.rstrip(".\"')]").lower()
+        is_abbrev = bare in _ABBREVIATIONS or bool(re.fullmatch(r"[a-z]", bare))
+        is_marker = (
+            bool(re.fullmatch(r"\d+(?:\.\d+)*\.?", last_token))
+            and len(candidate.split()) == 1
+        )
+        if is_abbrev or is_marker:
+            continue
+        pieces.append(candidate)
+        start = m.end()
+    tail = text[start:].strip()
+    if tail:
+        pieces.append(tail)
+    return pieces
+
+
+def _words(s: str) -> int:
+    return len(s.split())
+
+
+def _split_long_sentence(sentence: str, size: int) -> list[str]:
+    words = sentence.split()
+    return [" ".join(words[i : i + size]) for i in range(0, len(words), size)]
+
+
+def chunk_section(
+    sentences: list[str], size: int, overlap: int
+) -> list[tuple[str, int, bool]]:
+    """Kemas kalimat menjadi chunk. Mengembalikan (teks, jumlah_kalimat, word_split)."""
+    if size <= 0 or overlap < 0 or overlap >= size:
+        raise ValueError("Syarat: size > 0 dan 0 <= overlap < size")
+
+    units: list[tuple[str, bool]] = []
+    for sent in sentences:
+        if _words(sent) > size:
+            units.extend((part, True) for part in _split_long_sentence(sent, size))
+        else:
+            units.append((sent, False))
+
+    chunks: list[tuple[str, int, bool]] = []
+    current: list[tuple[str, bool]] = []
+    n_new = 0  # jumlah unit baru (bukan overlap) di chunk berjalan
+
+    def emit() -> None:
+        chunks.append(
+            (" ".join(u for u, _ in current), len(current), any(w for _, w in current))
+        )
+
+    for unit in units:
+        if current and _words(" ".join(u for u, _ in current)) + _words(unit[0]) > size:
+            emit()
+            tail: list[tuple[str, bool]] = []
+            budget = overlap
+            for prev in reversed(current):
+                if prev[1] or _words(prev[0]) > budget:
+                    break
+                tail.insert(0, prev)
+                budget -= _words(prev[0])
+            # Overlap + unit baru tidak boleh melebihi size.
+            while (
+                tail and _words(" ".join(u for u, _ in tail)) + _words(unit[0]) > size
+            ):
+                tail.pop(0)
+            current = tail
+            n_new = 0
+        current.append(unit)
+        n_new += 1
+    if current and n_new:
+        emit()
+    return chunks
+
+
+def chunk_document(
+    text: str,
+    size: int,
+    overlap: int,
+    title: str = "",
+    allow_plain_headings: bool = True,
+) -> list[Chunk]:
+    """Chunk seluruh dokumen. chunk_index berurutan dalam satu dokumen."""
+    result: list[Chunk] = []
+    for section in split_sections(
+        text, title=title, allow_plain_headings=allow_plain_headings
+    ):
+        sentences: list[str] = []
+        for unit in _paragraph_units(section.text):
+            sentences.extend(split_sentences(unit))
+        for body, n_sent, word_split in chunk_section(sentences, size, overlap):
+            result.append(
+                Chunk(
+                    text=body,
+                    section_path=" > ".join(section.path),
+                    chunk_index=len(result),
+                    word_count=_words(body),
+                    sentence_count=n_sent,
+                    has_word_split=word_split,
+                )
+            )
+    return result
+
+
+========== src\ecommerce_voucher_copilot\knowledge_base\embedder.py ==========
+"""Pembungkus model embedding.
+
+Embedding dihitung SENDIRI (bukan lewat embedding_function bawaan ChromaDB)
+agar kita mengontrol: prefix "query: "/"passage: " untuk E5, normalisasi L2,
+batch size, dan penghitungan token dengan tokenizer model yang sebenarnya.
+"""
+
+from __future__ import annotations
+
+import hashlib
+import logging
+import re
+from typing import Protocol
+
+import numpy as np
+
+# Fallback import agar aman dipanggil via pytest maupun package internal
+try:
+    from .config import EMBED_BATCH_SIZE, MODELS, ModelSpec
+except (ImportError, ValueError):
+    from config import EMBED_BATCH_SIZE, MODELS, ModelSpec
+
+logger = logging.getLogger(__name__)
+
+
+class Embedder(Protocol):
+    key: str
+    name: str
+
+    @property
+    def dimension(self) -> int: ...
+
+    @property
+    def max_seq_length(self) -> int: ...
+
+    def embed_passages(self, texts: list[str]) -> np.ndarray: ...
+
+    def embed_queries(self, texts: list[str]) -> np.ndarray: ...
+
+    def count_tokens(self, texts: list[str], as_passage: bool = True) -> list[int]: ...
+
+
+class SentenceTransformerEmbedder:
+    """Model Sentence-Transformers dengan embedding ternormalisasi (norma L2 = 1)."""
+
+    def __init__(self, spec: ModelSpec, device: str | None = None) -> None:
+        try:
+            from sentence_transformers import SentenceTransformer
+        except ImportError as exc:  # pragma: no cover
+            raise ImportError(
+                "sentence-transformers belum terpasang. Jalankan: uv add sentence-transformers"
+            ) from exc
+        self.spec = spec
+        self.key = spec.key
+        self.name = spec.hf_name
+        try:
+            self._model = SentenceTransformer(spec.hf_name, device=device)
+        except Exception as exc:  # jaringan, nama model salah, dsb.
+            raise RuntimeError(
+                f"Gagal memuat model '{spec.hf_name}'. Periksa koneksi internet atau nama model. Detail: {exc}"
+            ) from exc
+
+    @property
+    def dimension(self) -> int:
+        getter = (
+            getattr(self._model, "get_embedding_dimension", None)
+            or self._model.get_sentence_embedding_dimension
+        )
+        return int(getter())
+
+    @property
+    def max_seq_length(self) -> int:
+        return int(self._model.max_seq_length)
+
+    def _encode(self, texts: list[str]) -> np.ndarray:
+        vectors = self._model.encode(
+            texts,
+            batch_size=EMBED_BATCH_SIZE,
+            normalize_embeddings=True,
+            convert_to_numpy=True,
+            show_progress_bar=len(texts) > 64,
+        )
+        return vectors.astype(np.float32)
+
+    def embed_passages(self, texts: list[str]) -> np.ndarray:
+        return self._encode([self.spec.passage_prefix + t for t in texts])
+
+    def embed_queries(self, texts: list[str]) -> np.ndarray:
+        return self._encode([self.spec.query_prefix + t for t in texts])
+
+    def count_tokens(self, texts: list[str], as_passage: bool = True) -> list[int]:
+        """Jumlah token SEBENARNYA (termasuk token spesial dan prefix), tanpa truncation."""
+        prefix = self.spec.passage_prefix if as_passage else self.spec.query_prefix
+        tok = self._model.tokenizer
+        return [
+            len(tok(prefix + t, add_special_tokens=True, truncation=False)["input_ids"])
+            for t in texts
+        ]
+
+
+class HashingEmbedder:
+    """Embedder deterministik berbasis hashing kata, HANYA untuk unit test.
+
+    Tidak membutuhkan unduhan model sehingga test cepat dan offline.
+    Vektor tetap dinormalisasi L2 seperti embedder sungguhan.
+    """
+
+    def __init__(self, dim: int = 256, max_len: int = 512) -> None:
+        self.key = "hash"
+        self.name = "hashing-test-embedder"
+        self._dim = dim
+        self._max_len = max_len
+
+    @property
+    def dimension(self) -> int:
+        return self._dim
+
+    @property
+    def max_seq_length(self) -> int:
+        return self._max_len
+
+    def _vec(self, text: str) -> np.ndarray:
+        v = np.zeros(self._dim, dtype=np.float32)
+        for tok in re.findall(r"\w+", text.lower()):
+            h = int(hashlib.md5(tok.encode()).hexdigest(), 16)
+            v[h % self._dim] += 1.0 if (h >> 8) % 2 else -1.0
+        norm = np.linalg.norm(v)
+        return v / norm if norm else v
+
+    def embed_passages(self, texts: list[str]) -> np.ndarray:
+        return (
+            np.stack([self._vec(t) for t in texts])
+            if texts
+            else np.zeros((0, self._dim), np.float32)
+        )
+
+    def embed_queries(self, texts: list[str]) -> np.ndarray:
+        return self.embed_passages(texts)
+
+    def count_tokens(self, texts: list[str], as_passage: bool = True) -> list[int]:
+        return [len(t.split()) + 2 for t in texts]
+
+
+_CACHE: dict[str, SentenceTransformerEmbedder] = {}
+
+
+def get_embedder(model_key: str) -> SentenceTransformerEmbedder:
+    """Memuat model sekali per proses (model cukup besar, jangan dimuat ulang)."""
+    if model_key not in MODELS:
+        raise KeyError(f"Model '{model_key}' tidak dikenal. Pilihan: {sorted(MODELS)}")
+    if model_key not in _CACHE:
+        logger.info("Memuat model %s ...", MODELS[model_key].hf_name)
+        _CACHE[model_key] = SentenceTransformerEmbedder(MODELS[model_key])
+    return _CACHE[model_key]
+
+
+def count_parameters(embedder) -> int | None:
+    """Jumlah parameter model (proksi ukuran model); None untuk embedder uji."""
+    model = getattr(embedder, "_model", None)
+    if model is None:
+        return None
+    return int(sum(p.numel() for p in model.parameters()))
+
+
+========== src\ecommerce_voucher_copilot\knowledge_base\vector_store.py ==========
+"""Penyimpanan vektor ChromaDB yang persisten dan ingestion idempoten."""
+
+from __future__ import annotations
+
+import hashlib
+import logging
+from dataclasses import dataclass
+from pathlib import Path
+from typing import Any
+
+import chromadb
+
+try:
+    from .chunker import Chunk
+    from .config import CHROMA_DIR, CONSTRAINT_CODES, USE_CONTEXT_HEADER
+    from .embedder import Embedder
+except (ImportError, ValueError):
+    from chunker import Chunk
+    from config import CHROMA_DIR, CONSTRAINT_CODES, USE_CONTEXT_HEADER
+    from embedder import Embedder
+
+logger = logging.getLogger(__name__)
+
+REQUIRED_METADATA = (
+    "doc_id",
+    "judul",
+    "nomor_dokumen",
+    "versi",
+    "tanggal_berlaku",
+    "departemen",
+    "jenis_dokumen",
+    "kategori_voucher",
+    "kode_batasan_terkait",
+    "section_path",
+    "chunk_index",
+    "total_chunks",
+    "jumlah_kata",
+    "jumlah_token",
+    "terpotong_model",
+    "file_sumber",
+    "content_hash",
+)
+
+
+def get_client(path: Path | str = CHROMA_DIR) -> chromadb.api.ClientAPI:
+    path_obj = Path(path) if isinstance(path, str) else path
+    path_obj.mkdir(parents=True, exist_ok=True)
+    return chromadb.PersistentClient(path=str(path_obj))
+
+
+def get_collection(
+    client: chromadb.api.ClientAPI,
+    name: str,
+    extra_metadata: dict[str, Any] | None = None,
+):
+    meta = {"hnsw:space": "cosine"}
+    meta.update(extra_metadata or {})
+    return client.get_or_create_collection(
+        name=name, metadata=meta, embedding_function=None
+    )
+
+
+def parse_codes(raw: str) -> list[str]:
+    parts = [p.strip().upper() for p in raw.replace(";", ",").split(",") if p.strip()]
+    unknown = [p for p in parts if p not in CONSTRAINT_CODES]
+    if unknown:
+        logger.warning("Kode batasan tidak dikenal diabaikan: %s", unknown)
+    return [p for p in parts if p in CONSTRAINT_CODES]
+
+
+def content_hash(embed_text: str) -> str:
+    return hashlib.sha1(embed_text.encode("utf-8")).hexdigest()[:12]
+
+
+def chunk_id(doc_id: str, index: int, digest: str) -> str:
+    return f"{doc_id}::{index:04d}::{digest}"
+
+
+def embedding_text(chunk: Chunk, title: str) -> str:
+    if not USE_CONTEXT_HEADER:
+        return chunk.text
+    return f"{title} | {chunk.section_path}\n{chunk.text}"
+
+
+@dataclass
+class PreparedChunk:
+    id: str
+    document: str
+    embed_text: str
+    metadata: dict[str, Any]
+
+
+def prepare_chunks(
+    doc_meta: dict[str, str],
+    chunks: list[Chunk],
+    token_counts: list[int],
+    max_seq_length: int,
+) -> list[PreparedChunk]:
+    codes = parse_codes(doc_meta.get("kode_batasan_terkait", ""))
+    title = doc_meta.get("judul", doc_meta["doc_id"])
+    prepared = []
+    for chunk, n_tok in zip(chunks, token_counts, strict=True):
+        emb_text = embedding_text(chunk, title)
+        digest = content_hash(emb_text)
+        meta: dict[str, Any] = {
+            "doc_id": doc_meta["doc_id"],
+            "judul": title,
+            "nomor_dokumen": doc_meta.get("nomor_dokumen", ""),
+            "versi": doc_meta.get("versi", ""),
+            "tanggal_berlaku": doc_meta.get("tanggal_berlaku", ""),
+            "departemen": doc_meta.get("departemen", ""),
+            "jenis_dokumen": doc_meta.get("jenis_dokumen", ""),
+            "kategori_voucher": doc_meta.get("kategori_voucher", "UMUM") or "UMUM",
+            "kode_batasan_terkait": ",".join(codes),
+            "section_path": chunk.section_path,
+            "chunk_index": chunk.chunk_index,
+            "total_chunks": len(chunks),
+            "jumlah_kata": chunk.word_count,
+            "jumlah_token": int(n_tok),
+            "terpotong_model": bool(n_tok > max_seq_length),
+            "kalimat_dipotong_kata": chunk.has_word_split,
+            "file_sumber": doc_meta.get("file_sumber", ""),
+            "content_hash": digest,
+        }
+        for code in CONSTRAINT_CODES:
+            meta[f"btsn_{code}"] = code in codes
+        prepared.append(
+            PreparedChunk(
+                id=chunk_id(doc_meta["doc_id"], chunk.chunk_index, digest),
+                document=chunk.text,
+                embed_text=emb_text,
+                metadata=meta,
+            )
+        )
+    return prepared
+
+
+def _existing_ids(collection, where: dict[str, Any] | None = None) -> set[str]:
+    return set(collection.get(where=where, include=[])["ids"])
+
+
+def upsert_document(
+    collection,
+    embedder: Embedder,
+    doc_id: str,
+    prepared: list[PreparedChunk],
+    batch_size: int = 256,
+) -> dict[str, int]:
+    new_ids = {p.id for p in prepared}
+    old_ids = _existing_ids(collection, where={"doc_id": doc_id})
+    stale = sorted(old_ids - new_ids)
+    if stale:
+        collection.delete(ids=stale)
+
+    todo = [p for p in prepared if p.id not in old_ids]
+    for start in range(0, len(todo), batch_size):
+        batch = todo[start : start + batch_size]
+        vectors = embedder.embed_passages([p.embed_text for p in batch])
+        collection.upsert(
+            ids=[p.id for p in batch],
+            embeddings=vectors.tolist(),
+            documents=[p.document for p in batch],
+            metadatas=[p.metadata for p in batch],
+        )
+
+    kept = [p for p in prepared if p.id in old_ids]
+    for start in range(0, len(kept), batch_size):
+        batch = kept[start : start + batch_size]
+        collection.update(
+            ids=[p.id for p in batch], metadatas=[p.metadata for p in batch]
+        )
+    return {
+        "ditambah": len(todo),
+        "dihapus": len(stale),
+        "tetap": len(prepared) - len(todo),
+    }
+
+
+def prune_missing_documents(collection, keep_doc_ids: set[str]) -> int:
+    data = collection.get(include=["metadatas"])
+    orphan = [
+        i
+        for i, m in zip(data["ids"], data["metadatas"], strict=True)
+        if m.get("doc_id") not in keep_doc_ids
+    ]
+    if orphan:
+        collection.delete(ids=orphan)
+    return len(orphan)
+
+
+@dataclass
+class IndexReport:
+    collection: str
+    n_docs: int
+    n_chunks: int
+    count_after: int
+    added: int
+    removed: int
+    unchanged: int
+    token_counts: list[int]
+    word_counts: list[int]
+    n_truncated: int
+    n_word_split: int
+
+
+def index_corpus(
+    docs, embedder: Embedder, size: int, overlap: int, collection
+) -> IndexReport:
+    try:
+        from .chunker import chunk_document
+    except (ImportError, ValueError):
+        from chunker import chunk_document
+
+    totals = {"ditambah": 0, "dihapus": 0, "tetap": 0}
+    tokens: list[int] = []
+    words: list[int] = []
+    n_word_split = 0
+    keep_doc_ids: set[str] = set()
+
+    for doc in docs:
+        if isinstance(doc, dict):
+            doc_id = (
+                doc.get("doc_id")
+                or doc.get("id")
+                or doc.get("metadata", {}).get("doc_id", "")
+            )
+            text = (
+                doc.get("text")
+                or doc.get("content")
+                or doc.get("body")
+                or doc.get("isi")
+                or doc.get("raw_text")
+                or ""
+            )
+            source_file = doc.get("source_file") or doc.get("file_sumber") or ""
+            meta_dict = dict(doc.get("meta") or doc.get("metadata") or {})
+        else:
+            doc_id = getattr(doc, "doc_id", getattr(doc, "id", ""))
+            text = getattr(
+                doc,
+                "text",
+                getattr(
+                    doc,
+                    "content",
+                    getattr(doc, "body", getattr(doc, "isi", getattr(doc, "raw_text", ""))),
+                ),
+            )
+            source_file = getattr(
+                doc, "source_file", getattr(doc, "file_sumber", "")
+            )
+            meta_dict = dict(getattr(doc, "meta", getattr(doc, "metadata", {})))
+
+        if not doc_id:
+            doc_id = meta_dict.get("doc_id", "DOC_UNKNOWN")
+
+        # Jika teks masih kosong, coba ambil langsung representasi string objek jika ada
+        if not text and not isinstance(doc, dict):
+            text = str(doc)
+
+        keep_doc_ids.add(doc_id)
+        title = meta_dict.get("judul", doc_id)
+
+        chunks = chunk_document(
+            text, size, overlap, title=title, allow_plain_headings=True
+        )
+        if not chunks:
+            print(f"[!] Warning: Dokumen '{doc_id}' menghasilkan 0 chunk. Panjang teks: {len(text)}")
+            continue
+
+        emb_texts = [embedding_text(c, title) for c in chunks]
+        n_tok = embedder.count_tokens(emb_texts, as_passage=True)
+
+        meta_dict.setdefault("doc_id", doc_id)
+        meta_dict.setdefault("file_sumber", source_file)
+
+        prepared = prepare_chunks(meta_dict, chunks, n_tok, embedder.max_seq_length)
+        stats = upsert_document(collection, embedder, doc_id, prepared)
+
+        for k in totals:
+            totals[k] += stats[k]
+        tokens.extend(n_tok)
+        words.extend(c.word_count for c in chunks)
+        n_word_split += sum(c.has_word_split for c in chunks)
+
+    totals["dihapus"] += prune_missing_documents(collection, keep_doc_ids)
+    return IndexReport(
+        collection=collection.name,
+        n_docs=len(docs),
+        n_chunks=len(tokens),
+        count_after=collection.count(),
+        added=totals["ditambah"],
+        removed=totals["dihapus"],
+        unchanged=totals["tetap"],
+        token_counts=tokens,
+        word_counts=words,
+        n_truncated=sum(t > embedder.max_seq_length for t in tokens),
+        n_word_split=n_word_split,
+    )
+
+
+========== src\ecommerce_voucher_copilot\knowledge_base\retriever.py ==========
+import os
+import sys
+from typing import Any, Dict, List
+
+CURRENT_DIR = os.path.dirname(os.path.abspath(__file__))
+if CURRENT_DIR not in sys.path:
+  sys.path.insert(0, CURRENT_DIR)
+
+try:
+  from .vector_store import get_client, get_collection
+  from .embedder import HashingEmbedder, get_embedder
+  from . import config
+except (ImportError, ValueError):
+  from vector_store import get_client, get_collection
+  from embedder import HashingEmbedder, get_embedder
+  import config
+
+CHROMA_DIR = getattr(config, "CHROMA_DIR", None)
+COLLECTION_NAME = getattr(
+    config, "COLLECTION_NAME", getattr(config, "CHROMA_COLLECTION_NAME", "vouchers")
+)
+SIMILARITY_THRESHOLD = getattr(config, "SIMILARITY_THRESHOLD", 0.35)
+DEFAULT_MODEL_KEY = getattr(config, "DEFAULT_MODEL_KEY", "minilm")
+
+
+class KnowledgeBaseRetriever:
+
+  def __init__(self, embedder_key: str = DEFAULT_MODEL_KEY):
+    self.client = get_client(CHROMA_DIR)
+    self.collection = get_collection(self.client, COLLECTION_NAME)
+    try:
+      self.embedder = get_embedder(embedder_key)
+    except Exception:
+      self.embedder = HashingEmbedder()
+
+  def retrieve(self, query: str, top_k: int = 1) -> List[Dict[str, Any]]:
+    query_vector = self.embedder.embed_queries([query])[0]
+
+    if self.collection.count() == 0:
+      return [{
+          "document": "",
+          "metadata": {},
+          "cosine_similarity": 0.0,
+          "is_accepted": False,
+      }]
+
+    res = self.collection.query(
+        query_embeddings=[query_vector.tolist()],
+        n_results=top_k,
+        include=["documents", "metadatas", "distances"],
+    )
+
+    results = []
+    if res and res.get("distances") and res["distances"][0]:
+      for i in range(len(res["distances"][0])):
+        dist = res["distances"][0][i]
+        sim_score = 1.0 - dist
+        doc = res["documents"][0][i] if res.get("documents") else ""
+        meta = res["metadatas"][0][i] if res.get("metadatas") else {}
+
+        results.append({
+            "document": doc,
+            "metadata": meta,
+            "cosine_similarity": sim_score,
+            "is_accepted": sim_score >= SIMILARITY_THRESHOLD,
+        })
+
+    if not results:
+      results.append({
+          "document": "",
+          "metadata": {},
+          "cosine_similarity": 0.0,
+          "is_accepted": False,
+      })
+
+    return results
+
+
+_retriever_instance = None
+
+
+def retrieve_context(query: str, top_k: int = 1) -> List[Dict[str, Any]]:
+  global _retriever_instance
+  if _retriever_instance is None:
+    _retriever_instance = KnowledgeBaseRetriever()
+  return _retriever_instance.retrieve(query, top_k=top_k)
+
+
+========== tests\test_csp_solver.py ==========
+import os
+import sys
+import pytest
+
+# Menambahkan path folder src agar modul csp_solver dapat di-import dengan mulus
+CURRENT_DIR = os.path.dirname(os.path.abspath(__file__))
+SRC_DIR = os.path.join(CURRENT_DIR, "..", "src")
+if SRC_DIR not in sys.path:
+    sys.path.append(SRC_DIR)
+
+from csp_solver import VoucherCSPSolver
+
+
+@pytest.fixture
+def sample_vouchers():
+    """Fixture menyediakan dataset voucher untuk pengujian."""
+    return [
+        {
+            "id": "V1",
+            "code": "PAYDAY_BIGSALE_20",
+            "category": "direct_discount",
+            "discount_type": "percent",
+            "discount_value": 20,
+            "min_purchase": 200000,
+            "max_discount": 50000,
+            "mutually_exclusive_with": ["direct_discount"],
+        },
+        {
+            "id": "V2",
+            "code": "MANTAP_DEAL_30K",
+            "category": "direct_discount",
+            "discount_type": "flat",
+            "discount_value": 30000,
+            "min_purchase": 150000,
+            "max_discount": 30000,
+            "mutually_exclusive_with": ["direct_discount"],
+        },
+        {
+            "id": "V3",
+            "code": "EXTRA_CASHBACK_10",
+            "category": "cashback",
+            "discount_type": "percent",
+            "discount_value": 10,
+            "min_purchase": 0,
+            "max_discount": 25000,
+            "mutually_exclusive_with": [],
+        },
+        {
+            "id": "V4",
+            "code": "BEBAS_ONGKIR_SUPER",
+            "category": "free_shipping",
+            "discount_type": "flat",
+            "discount_value": 20000,
+            "min_purchase": 0,
+            "max_discount": 20000,
+            "mutually_exclusive_with": [],
+        },
+    ]
+
+
+def test_m1_regression_scenario(sample_vouchers):
+    """Uji Regresi Milestone 1: Keranjang Rp 500.000 memilih V1, V3, dan V4 (Total hemat Rp 95.000)."""
+    solver = VoucherCSPSolver(sample_vouchers, total_belanja=500000.0)
+    selected_vouchers, total_benefit, _ = solver.solve_backtracking()
+
+    assert total_benefit == 95000.0
+    assert len(selected_vouchers) == 3
+    selected_codes = [v["code"] for v in selected_vouchers]
+    assert "PAYDAY_BIGSALE_20" in selected_codes
+    assert "EXTRA_CASHBACK_10" in selected_codes
+    assert "BEBAS_ONGKIR_SUPER" in selected_codes
+
+
+def test_min_purchase_constraint(sample_vouchers):
+    """Pengujian Batasan Unary: Jika total belanja di bawah minimum purchase, voucher dieliminasi."""
+    # Total belanja Rp 100.000 -> V1 (min Rp 200rb) dan V2 (min Rp 150rb) tidak berlaku
+    solver = VoucherCSPSolver(sample_vouchers, total_belanja=100000.0)
+    selected_vouchers, total_benefit, _ = solver.solve_backtracking()
+
+    selected_codes = [v["code"] for v in selected_vouchers]
+    assert "PAYDAY_BIGSALE_20" not in selected_codes
+    assert "MANTAP_DEAL_30K" not in selected_codes
+
+
+def test_mutually_exclusive_constraint(sample_vouchers):
+    """Pengujian Batasan Biner: V1 dan V2 saling eksklusif, solver wajib memilih yang memberikan benefit terbesar (V1)."""
+    solver = VoucherCSPSolver(sample_vouchers, total_belanja=500000.0)
+    selected_vouchers, _, _ = solver.solve_backtracking()
+
+    selected_codes = [v["code"] for v in selected_vouchers]
+    # Memastikan tidak ada dua voucher direct_discount yang terpilih bersamaan
+    assert not ("PAYDAY_BIGSALE_20" in selected_codes and "MANTAP_DEAL_30K" in selected_codes)
+
+
+def test_empty_cart():
+    """Pengujian Edge Case: Keranjang belanja Rp 0 tidak mengembalikan voucher apa pun."""
+    vouchers = [
+        {
+            "id": "V1",
+            "code": "DISC10",
+            "category": "direct_discount",
+            "discount_type": "percent",
+            "discount_value": 10,
+            "min_purchase": 50000,
+            "max_discount": 10000,
+            "mutually_exclusive_with": [],
+        }
+    ]
+    solver = VoucherCSPSolver(vouchers, total_belanja=0.0)
+    selected_vouchers, total_benefit, _ = solver.solve_backtracking()
+
+    assert len(selected_vouchers) == 0
+    assert total_benefit == 0.0
+
+
+========== tests\test_cleaner_loader.py ==========
+FILE TIDAK DITEMUKAN
+
+
+========== tests\test_kb_chunker.py ==========
+FILE TIDAK DITEMUKAN
+
+
+========== tests\test_kb_vector_store.py ==========
+FILE TIDAK DITEMUKAN
+
+
+========== tests\test_retriever_filter.py ==========
+FILE TIDAK DITEMUKAN
+
+
+========== pyproject.toml ==========
+[project]
+name = "ecommerce-voucher-copilot"
+version = "0.1.0"
+description = "Add your description here"
+readme = "README.md"
+authors = [
+    { name = "Dasmauli Sormin", email = "dasmauli06@gmail.com" }
+]
+requires-python = ">=3.11"
+dependencies = [
+    "chromadb>=1.5.9",
+    "fastmcp>=4.0.4",
+    "fpdf2>=2.9.0",
+    "google-genai>=2.23.0",
+    "gradio>=6.27.0",
+    "ipykernel>=7.3.0",
+    "matplotlib>=3.11.2",
+    "networkx>=3.6.1",
+    "numpy>=2.4.6",
+    "opencv-python>=5.0.0.93",
+    "pandas>=3.0.5",
+    "pydantic>=2.13.5",
+    "pypdf>=6.21.4",
+    "pytest>=9.1.1",
+    "rank-bm25>=0.2.2",
+    "ruff>=0.16.7",
+    "scikit-learn>=1.9.1",
+    "scipy>=1.17.1",
+    "sentence-transformers>=6.2.0",
+]
+
+[project.scripts]
+ecommerce-voucher-copilot = "ecommerce_voucher_copilot:main"
+
+[build-system]
+requires = ["uv_build>=0.12.10,<0.13.0"]
+build-backend = "uv_build"
+
+[tool.pytest.ini_options]
+pythonpath = [
+    "src",
+    "src/ecommerce_voucher_copilot/knowledge_base"
+]
+testpaths = ["tests"]
+
+
+========== GIT STATUS ==========
+?? reports/audit_lengkap.txt
+
+
+========== GIT SHORTLOG ==========
+    12	Dasmauli Sormin
+     8	silviaeklesiana12@gmail.com
+     5	IngrateSihombing
+
+
+========== GIT TAGS ==========
+v0.2-milestone2 Release Milestone 2: CSP Voucher Optimizer
+v0.3-milestone3 Release Milestone 3: Knowledge Base & Vector Semantic Search
+
+
+========== GIT LOG ==========
+b721580 | IngrateSihombing | Update csp_solver.py
+ddc9ee4 | Dasmauli Sormin | docs: add MIT license and update README for milestones 1-3
+2e55e96 | Dasmauli Sormin | submit
+3aecc7b | IngrateSihombing | siap
+22ba5a5 | Dasmauli Sormin | p
+a73341a | silviaeklesiana12@gmail.com | test(kb): uji chunker tidak memutus kalimat, overlap, idempotensi, metadata
+8cb3b53 | silviaeklesiana12@gmail.com | feat(kb): chunker word-aware, embedder multi-model, ChromaDB persisten idempoten
+53c09b5 | silviaeklesiana12@gmail.com | chore(kb): hapus modul M3 lama, tambah dependensi, abaikan vector_store
+fc7b351 | Dasmauli Sormin | Dasmauli: Update embedding pipeline & threshold 0.60
+92802a1 | Dasmauli Sormin | p
+8f86967 | Dasmauli Sormin | Add automated unit tests and verify 100% passed
+9904672 | Dasmauli Sormin | sudah
+308170e | IngrateSihombing | seleseee csp
+f7c7dfe | silviaeklesiana12@gmail.com | menambahkan csp_solver.py
+7244b53 | Dasmauli Sormin | data done
+3eebc1f | Dasmauli Sormin | ya
+a2904b0 | Dasmauli Sormin | suda
+9e544dc | IngrateSihombing | Merge branch 'main' of https://github.com/DasmauliSormin/ecommerce-voucher-copilot
+f3e879a | IngrateSihombing | .
+71e358d | silviaeklesiana12@gmail.com | updateee
