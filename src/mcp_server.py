@@ -3,7 +3,7 @@ import sys
 from pathlib import Path
 from typing import Any, Dict, List
 
-from mcp.server.fastmcp import FastMCP
+from fastmcp import FastMCP
 from pydantic import BaseModel, Field, ValidationError
 
 # Pastikan folder src dapat diimpor saat dijalankan via stdio MCP
@@ -107,19 +107,17 @@ def optimasi_kombinasi_voucher(
         filtered_vouchers.append(v)
 
     solver = VoucherCSPSolver(filtered_vouchers, validated.subtotal_belanja)
-    best_assignment, max_benefit = solver.solve_backtracking()
+    selected_vouchers, max_benefit, exec_time = solver.solve_backtracking()
 
     terpilih = []
-    for idx, status in best_assignment.items():
-      if status == 1:
-        v = filtered_vouchers[idx]
-        potongan = solver.calculate_single_benefit(v)
-        terpilih.append({
-            "kode": v.get("code") or v.get("name"),
-            "kategori": v.get("category"),
-            "penghematan_rp": potongan,
-            "min_purchase_rp": v.get("min_purchase", 0),
-        })
+    for v in selected_vouchers:
+      potongan = solver.calculate_single_benefit(v)
+      terpilih.append({
+          "kode": v.get("code") or v.get("name"),
+          "kategori": v.get("category"),
+          "penghematan_rp": potongan,
+          "min_purchase_rp": v.get("min_purchase", 0),
+      })
 
     total_bayar = max(0.0, validated.subtotal_belanja - max_benefit)
     return json.dumps(
@@ -132,11 +130,17 @@ def optimasi_kombinasi_voucher(
             "total_bayar_akhir_rp": total_bayar,
             "statistik_csp": {
                 "node_dieksplorasi": getattr(solver, "nodes_explored", None),
-                "cabang_dipangkas": getattr(solver, "pruned_branches", None),
+                "cabang_dipangkas": getattr(solver, "pruned_count", None),
+                "waktu_komputasi_detik": round(exec_time, 6),
             },
         },
         ensure_ascii=False,
     )
+  except Exception as exc:
+    return json.dumps(
+        {"status": "error", "message": f"Kesalahan eksekusi CSP Solver: {exc}"}
+    )
+    
   except Exception as exc:
     return json.dumps(
         {"status": "error", "message": f"Kesalahan eksekusi CSP Solver: {exc}"}

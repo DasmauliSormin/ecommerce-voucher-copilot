@@ -1,0 +1,222 @@
+import asyncio
+import json
+import os
+import sys
+from pathlib import Path
+from typing import Any, Dict, List
+
+from dotenv import load_dotenv
+from google import genai
+from google.genai import types
+from mcp import ClientSession, StdioServerParameters
+from mcp.client.stdio import stdio_client
+
+PROJECT_ROOT = Path(__file__).resolve().parent.parent
+SRC_DIR = PROJECT_ROOT / "src"
+if str(SRC_DIR) not in sys.path:
+    sys.path.insert(0, str(SRC_DIR))
+
+from rag_tool import search_sop_knowledge_base
+
+load_dotenv(PROJECT_ROOT / ".env")
+
+SYSTEM_INSTRUCTION = """
+Anda adalah VoucherWise AI Copilot, agen cerdas resmi untuk platform e-commerce BelanjaHemat.
+Anda bekerja menggunakan kerangka kerja ReAct (Thought -> Action -> Observation).
+
+ATURAN WAJIB (GROUNDING & ANTI-HALUSINASI):
+1. Untuk pertanyaan kebijakan, aturan stacking, syarat cashback, ongkir, retur, atau deteksi kecurangan, Anda WAJIB memanggil alat `search_sop_knowledge_base` terlebih dahulu.
+2. Untuk perhitungan diskon, optimasi kombinasi voucher paling hemat, pengecekan katalog voucher aktif, atau validasi kombinasi kode voucher, Anda WAJIB memanggil alat MCP (`optimasi_kombinasi_voucher`, `cek_katalog_voucher`, atau `validasi_manual_voucher`). Jangan pernah menghitung diskon secara manual tanpa memanggil solver MCP.
+3. Setiap fakta yang berasal dari SOP internal WAJIB menyertakan sitasi persis seperti format pada hasil alat, contoh: [SOP_01_Syarat_Voucher_Platform.txt | Pasal 1].
+4. Jika alat mengembalikan `NO_RELEVANT_DOCUMENT` atau pertanyaan pengguna berada di luar topik e-commerce/voucher BelanjaHemat (misalnya resep masakan, harga saham, cuaca, politik), Anda WAJIB menolak secara sopan dan tegas bahwa informasi tersebut tidak tersedia dalam basis pengetahuan internal BelanjaHemat. DILARANG mengarang jawaban.
+5. Jika pemanggilan alat mengembalikan `status: "error"`, lakukan analisis penyebabnya (self-correction) dan perbaiki argumen pada langkah berikutnya atau jelaskan kendalanya kepada pengguna.
+"""
+
+
+def _clean_schema(schema: Any) -> Any:
+    """Menghapus kunci JSON Schema (seperti additionalProperties) yang tidak didukung Gemini API."""
+    if not isinstance(schema, dict):
+        return schema
+    ignored_keys = {"additionalProperties", "$schema", "title"}
+    cleaned = {}
+    for k, v in schema.items():
+        if k in ignored_keys:
+            continue
+        if isinstance(v, dict):
+            cleaned[k] = _clean_schema(v)
+        elif isinstance(v, list):
+            cleaned[k] = [_clean_schema(item) for item in v]
+        else:
+            cleaned[k] = v
+    return cleaned
+
+
+class VoucherWiseReActAgent:
+    def __init__(self, model_name: str = "gemini-3.5-flash-lite", max_steps: int = 6):
+        api_key = os.getenv("GEMINI_API_KEY")
+        if not api_key:
+            raise EnvironmentError("GEMINI_API_KEY belum diatur pada environment atau file .env")
+        self.client = genai.Client(api_key=api_key)
+        self.model_name = model_name
+        self.max_steps = max_steps
+
+    async def run_query(self, user_query: str, verbose: bool = True) -> Dict[str, Any]:
+        server_script = str(SRC_DIR / "mcp_server.py")
+        server_params = StdioServerParameters(
+            command=sys.executable,
+            args=[server_script],
+            env=os.environ.copy(),
+        )
+
+        trace_log: List[Dict[str, Any]] = []
+
+        async with stdio_client(server_params) as (read_stream, write_stream):
+            async with ClientSession(read_stream, write_stream) as mcp_session:
+                await mcp_session.initialize()
+                mcp_tools_resp = await mcp_session.list_tools()
+
+                function_declarations = [
+                    types.FunctionDeclaration(
+                        name="search_sop_knowledge_base",
+                        description=(
+                            "Mencari kebijakan resmi dan SOP voucher BelanjaHemat dari "
+                            "basis pengetahuan ChromaDB. Gunakan untuk aturan bisnis dan syarat."
+                        ),
+                        parameters=types.Schema(
+                            type=types.Type.OBJECT,
+                            properties={
+                                "query": types.Schema(
+                                    type=types.Type.STRING,
+                                    description="Pertanyaan atau kata kunci kebijakan yang dicari",
+                                ),
+                                "top_k": types.Schema(
+                                    type=types.Type.INTEGER,
+                                    description="Jumlah potongan dokumen teratas (default 3)",
+                                ),
+                            },
+                            required=["query"],
+                        ),
+                    )
+                ]
+
+                mcp_tool_names = set()
+                for t in mcp_tools_resp.tools:
+                    mcp_tool_names.add(t.name)
+                    raw_schema = getattr(t, "input_schema", None) or getattr(t, "inputSchema", None) or {}
+                    function_declarations.append(
+                        types.FunctionDeclaration(
+                            name=t.name,
+                            description=t.description or f"MCP Tool {t.name}",
+                            parameters=_clean_schema(raw_schema),
+                        )
+                    )
+
+                tools_config = types.Tool(function_declarations=function_declarations)
+                contents: List[types.Content] = [
+                    types.Content(role="user", parts=[types.Part.from_text(text=user_query)])
+                ]
+
+                if verbose:
+                    print("\n" + "=" * 72)
+                    print(f"[USER QUERY] {user_query}")
+                    print("=" * 72)
+
+                final_answer = ""
+                for step in range(1, self.max_steps + 1):
+                    response = self.client.models.generate_content(
+                        model=self.model_name,
+                        contents=contents,
+                        config=types.GenerateContentConfig(
+                            system_instruction=SYSTEM_INSTRUCTION,
+                            tools=[tools_config],
+                            temperature=0.1,
+                        ),
+                    )
+
+                    candidate = response.candidates[0]
+                    contents.append(candidate.content)
+
+                    thought_texts = []
+                    function_calls = []
+                    for part in candidate.content.parts:
+                        if getattr(part, "text", None):
+                            thought_texts.append(part.text.strip())
+                        if getattr(part, "function_call", None):
+                            function_calls.append(part.function_call)
+
+                    if not function_calls:
+                        final_answer = "\n".join(thought_texts).strip()
+                        trace_log.append({
+                            "step": step,
+                            "phase": "FINAL_ANSWER",
+                            "output": final_answer,
+                        })
+                        if verbose:
+                            print(f"\n[STEP {step} - FINAL ANSWER]\n{final_answer}")
+                            print("=" * 72)
+                        break
+
+                    function_response_parts = []
+                    for fc in function_calls:
+                        fn_name = fc.name
+                        fn_args = dict(fc.args) if fc.args else {}
+                        thought_str = (
+                            " ".join(thought_texts)
+                            if thought_texts
+                            else f"Memerlukan pemanggilan alat `{fn_name}` untuk memperoleh data faktual."
+                        )
+
+                        if verbose:
+                            print(f"\n--- [STEP {step}] ---")
+                            print(f"Thought     : {thought_str}")
+                            print(f"Action      : {fn_name}({json.dumps(fn_args, ensure_ascii=False)})")
+
+                        if fn_name == "search_sop_knowledge_base":
+                            obs_raw = search_sop_knowledge_base(
+                                query=fn_args.get("query", ""),
+                                top_k=int(fn_args.get("top_k", 3)),
+                            )
+                        elif fn_name in mcp_tool_names:
+                            mcp_result = await mcp_session.call_tool(fn_name, fn_args)
+                            obs_raw = (
+                                mcp_result.content[0].text
+                                if mcp_result.content
+                                else '{"status": "error", "message": "Empty MCP response"}'
+                            )
+                        else:
+                            obs_raw = json.dumps(
+                                {"status": "error", "message": f"Alat {fn_name} tidak dikenal."}
+                            )
+
+                        if verbose:
+                            preview = obs_raw[:350] + "..." if len(obs_raw) > 350 else obs_raw
+                            print(f"Observation : {preview}")
+
+                        trace_log.append({
+                            "step": step,
+                            "thought": thought_str,
+                            "action": {"tool": fn_name, "args": fn_args},
+                            "observation": json.loads(obs_raw),
+                        })
+
+                        function_response_parts.append(
+                            types.Part.from_function_response(
+                                name=fn_name,
+                                response={"result": obs_raw},
+                            )
+                        )
+
+                    contents.append(types.Content(role="user", parts=function_response_parts))
+                else:
+                    final_answer = "Batas maksimum langkah penalaran tercapai sebelum jawaban akhir selesai."
+
+        return {
+            "query": user_query,
+            "final_answer": final_answer,
+            "trace": trace_log,
+        }
+
+
+def ask_agent(query: str, verbose: bool = True) -> Dict[str, Any]:
+    agent = VoucherWiseReActAgent()
+    return asyncio.run(agent.run_query(query, verbose=verbose))

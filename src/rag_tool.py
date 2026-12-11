@@ -53,7 +53,7 @@ def search_sop_knowledge_base(query: str, top_k: int = 3) -> str:
           ),
       })
 
-    query_embedding = embedder.embed_texts([query.strip()])[0]
+    query_embedding = embedder.embed_queries([query.strip()])[0]
     results = col.query(
         query_embeddings=[query_embedding],
         n_results=min(top_k, col.count()),
