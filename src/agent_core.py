@@ -1,3 +1,4 @@
+import argparse
 import asyncio
 import json
 import os
@@ -31,6 +32,13 @@ ATURAN WAJIB (GROUNDING & ANTI-HALUSINASI):
 4. Jika alat mengembalikan `NO_RELEVANT_DOCUMENT` atau pertanyaan pengguna berada di luar topik e-commerce/voucher BelanjaHemat (misalnya resep masakan, harga saham, cuaca, politik), Anda WAJIB menolak secara sopan dan tegas bahwa informasi tersebut tidak tersedia dalam basis pengetahuan internal BelanjaHemat. DILARANG mengarang jawaban.
 5. Jika pemanggilan alat mengembalikan `status: "error"`, lakukan analisis penyebabnya (self-correction) dan perbaiki argumen pada langkah berikutnya atau jelaskan kendalanya kepada pengguna.
 """
+
+DEFAULT_SCENARIO_QUERIES: Dict[str, str] = {
+    "S3": (
+        "Periksa aturan penggabungan (stacking) voucher di SOP BelanjaHemat, "
+        "lalu cari kombinasi voucher paling hemat untuk total belanja Rp300.000."
+    ),
+}
 
 
 def _clean_schema(schema: Any) -> Any:
@@ -220,3 +228,35 @@ class VoucherWiseReActAgent:
 def ask_agent(query: str, verbose: bool = True) -> Dict[str, Any]:
     agent = VoucherWiseReActAgent()
     return asyncio.run(agent.run_query(query, verbose=verbose))
+
+
+def _parse_args() -> argparse.Namespace:
+    parser = argparse.ArgumentParser(description="Jalankan VoucherWise ReAct Agent")
+    parser.add_argument(
+        "--scenario",
+        type=str,
+        default="S3",
+        help="ID skenario bawaan (default: S3)",
+    )
+    parser.add_argument(
+        "--query",
+        type=str,
+        default=None,
+        help="Kueri kustom jika tidak memakai skenario bawaan",
+    )
+    parser.add_argument(
+        "--quiet",
+        action="store_true",
+        help="Matikan output verbose di terminal",
+    )
+    return parser.parse_args()
+
+
+if __name__ == "__main__":
+    args = _parse_args()
+    scenario_key = args.scenario.upper()
+    query_text = args.query or DEFAULT_SCENARIO_QUERIES.get(
+        scenario_key,
+        DEFAULT_SCENARIO_QUERIES["S3"],
+    )
+    ask_agent(query=query_text, verbose=not args.quiet)
