@@ -1,5 +1,4 @@
 import json
-import re
 import sys
 from pathlib import Path
 from typing import Any, Dict, List
@@ -12,80 +11,54 @@ if str(SRC_DIR) not in sys.path:
 from ecommerce_voucher_copilot.knowledge_base import config
 from ecommerce_voucher_copilot.knowledge_base.embedder import get_embedder
 from ecommerce_voucher_copilot.knowledge_base.vector_store import get_client, get_collection
+from hybrid import BM25Index, rrf_fuse
 
-SIMILARITY_THRESHOLD = 0.35
-
-_IN_DOMAIN_KEYWORDS = {
-    "voucher",
-    "kupon",
-    "promo",
-    "diskon",
-    "cashback",
-    "ongkir",
-    "gratis",
-    "belanja",
-    "keranjang",
-    "checkout",
-    "bayar",
-    "pembayaran",
-    "saldo",
-    "retur",
-    "refund",
-    "refunds",
-    "fraud",
-    "kecurangan",
-    "stacking",
-    "gabung",
-    "penggabungan",
-    "sop",
-    "kebijakan",
-    "syarat",
-    "ketentuan",
-    "minimal",
-    "minimum",
-    "maksimal",
-    "maksimum",
-    "toko",
-    "platform",
-    "akun",
-    "transaksi",
-    "pengiriman",
-    "kurir",
-    "pesanan",
-    "barang",
-    "produk",
-    "katalog",
-}
-
-_OOD_KEYWORDS = {
-    "resep",
-    "masak",
-    "memasak",
-    "kue",
-    "bolu",
-    "pandan",
-    "rendang",
-    "daging",
-    "sapi",
-    "ayam",
-    "goreng",
-    "rebus",
-    "panggang",
-    "bumbu",
-    "saham",
-    "cuaca",
-    "politik",
-    "film",
-    "lagu",
-    "bola",
-}
+SIMILARITY_THRESHOLD = getattr(config, "SIMILARITY_THRESHOLD", 0.55)  # keyakinan tinggi
+SIMILARITY_FLOOR = getattr(config, "SIMILARITY_FLOOR", 0.40)  # batas bawah penerimaan
+RETRIEVAL_MODE = getattr(config, "RETRIEVAL_MODE", "dense")  # "dense" atau "hybrid" (vektor + BM25)
+EXPAND_PARENT_DOCUMENT = getattr(config, "EXPAND_PARENT_DOCUMENT", True)
+_BM25_CACHE: Dict[Any, BM25Index] = {}
 
 
-def _is_out_of_domain(query: str) -> bool:
-    tokens = set(re.findall(r"[a-z0-9_]+", query.lower()))
-    has_in_domain = bool(tokens & _IN_DOMAIN_KEYWORDS)
-    has_ood = bool(tokens & _OOD_KEYWORDS)
-    return has_ood and not has_in_domain
+def _supporting_chunks(col, source_file: str, used_ids: set, all_ids: List[str], all_sims: List[float]) -> List[Dict[str, Any]]:
+    """Ambil potongan lain dari dokumen yang sama (parent-document retrieval).
+
+    Syarat dan pembatasan (jarak, kuota, minimum) sering berada di bab lain pada SOP yang sama
+    dan tidak mirip dengan kueri. Potongan ini hanya PENDUKUNG: tidak memengaruhi status/gerbang.
+    """
+    try:
+        data = col.get(where={"file_sumber": source_file}, include=["documents", "metadatas"])
+    except Exception:
+        return []
+    pos = {cid: k for k, cid in enumerate(all_ids)}
+    rows = sorted(
+        zip(data["ids"], data["documents"], data["metadatas"]),
+        key=lambda r: (r[2] or {}).get("chunk_index", 0),
+    )
+    extra = []
+    for cid, text, meta in rows:
+        if cid in used_ids:
+            continue
+        meta = meta or {}
+        section = meta.get("section_path", "Umum")
+        extra.append({
+            "sitasi": f"[{source_file} | {section}]",
+            "sumber_dokumen": source_file,
+            "bagian": section,
+            "kode_batasan": meta.get("kode_batasan_terkait", "-"),
+            "skor_similarity": all_sims[pos[cid]] if cid in pos else None,
+            "keyakinan": "pendukung",
+            "isi_kebijakan": text.strip(),
+        })
+    return extra
+
+
+def _get_bm25(col) -> BM25Index:
+    key = (getattr(col, "name", "col"), col.count())
+    if key not in _BM25_CACHE:
+        data = col.get(include=["documents", "metadatas"])
+        _BM25_CACHE[key] = BM25Index(data["ids"], data["documents"], data["metadatas"])
+    return _BM25_CACHE[key]
 
 
 def _resolve_source_label(metadata: Dict[str, Any], chunk_id: str) -> str:
@@ -96,7 +69,7 @@ def _resolve_source_label(metadata: Dict[str, Any], chunk_id: str) -> str:
             return val
     if "::" in chunk_id and not chunk_id.startswith("DOC_UNKNOWN"):
         return chunk_id.split("::")[0]
-    return "SOP_Kebijakan_Voucher_BelanjaHemat.txt"
+    return "SUMBER_TIDAK_DIKETAHUI"
 
 
 def search_sop_knowledge_base(query: str, top_k: int = 3) -> str:
@@ -107,19 +80,6 @@ def search_sop_knowledge_base(query: str, top_k: int = 3) -> str:
             "message": "Kueri pencarian kosong.",
             "contexts": [],
         })
-
-    if _is_out_of_domain(query):
-        return json.dumps(
-            {
-                "status": "NO_RELEVANT_DOCUMENT",
-                "message": (
-                    "Pertanyaan berada di luar domain kebijakan voucher dan e-commerce BelanjaHemat. "
-                    "Agen WAJIB menolak menjawab di luar domain dan dilarang mengarang fakta."
-                ),
-                "contexts": [],
-            },
-            ensure_ascii=False,
-        )
 
     try:
         embedder_key = getattr(config, "DEFAULT_MODEL_KEY", "minilm")
@@ -141,7 +101,7 @@ def search_sop_knowledge_base(query: str, top_k: int = 3) -> str:
         query_embedding = embedder.embed_queries([query.strip()])[0]
         results = col.query(
             query_embeddings=[query_embedding],
-            n_results=min(top_k, col.count()),
+            n_results=col.count(),
             include=["documents", "metadatas", "distances"],
         )
 
@@ -149,22 +109,37 @@ def search_sop_knowledge_base(query: str, top_k: int = 3) -> str:
         metas = results.get("metadatas", [[]])[0]
         dists = results.get("distances", [[]])[0]
         ids = results.get("ids", [[]])[0]
+        sims = [round(1.0 - float(d), 4) for d in dists]
+        best_similarity = max(sims) if sims else 0.0
+
+        order = list(range(min(top_k, len(ids))))
+        if RETRIEVAL_MODE == "hybrid" and best_similarity >= SIMILARITY_FLOOR:
+            fused = rrf_fuse(ids, _get_bm25(col), query.strip(), top_k)
+            pos = {cid: i for i, cid in enumerate(ids)}
+            order = [pos[c] for c in fused if c in pos]
 
         accepted_chunks: List[Dict[str, Any]] = []
-        for doc_text, meta, dist, cid in zip(docs, metas, dists, ids):
-            similarity = round(1.0 - float(dist), 4)
-            if similarity >= SIMILARITY_THRESHOLD:
-                sumber = _resolve_source_label(meta or {}, cid)
-                section = (meta or {}).get("section_path", "Umum")
-                kode_batasan = (meta or {}).get("kode_batasan_terkait", "-")
+        used_ids = set()
+        for i in order:
+            similarity = sims[i]
+            if similarity >= SIMILARITY_FLOOR:
+                meta, cid = metas[i] or {}, ids[i]
+                used_ids.add(cid)
+                sumber = _resolve_source_label(meta, cid)
+                section = meta.get("section_path", "Umum")
                 accepted_chunks.append({
                     "sitasi": f"[{sumber} | {section}]",
                     "sumber_dokumen": sumber,
                     "bagian": section,
-                    "kode_batasan": kode_batasan,
+                    "kode_batasan": meta.get("kode_batasan_terkait", "-"),
                     "skor_similarity": similarity,
-                    "isi_kebijakan": doc_text.strip(),
+                    "keyakinan": "tinggi" if similarity >= SIMILARITY_THRESHOLD else "rendah",
+                    "isi_kebijakan": docs[i].strip(),
                 })
+
+        primary_confident = any(c["keyakinan"] == "tinggi" for c in accepted_chunks)
+        if accepted_chunks and EXPAND_PARENT_DOCUMENT:
+            accepted_chunks += _supporting_chunks(col, accepted_chunks[0]["sumber_dokumen"], used_ids, ids, sims)
 
         if not accepted_chunks:
             return json.dumps(
@@ -172,10 +147,25 @@ def search_sop_knowledge_base(query: str, top_k: int = 3) -> str:
                     "status": "NO_RELEVANT_DOCUMENT",
                     "message": (
                         "Tidak ditemukan dokumen SOP internal dengan tingkat"
-                        f" kemiripan >= {SIMILARITY_THRESHOLD}. Agen WAJIB menolak"
+                        f" kemiripan >= {SIMILARITY_FLOOR}. Agen WAJIB menolak"
                         " menjawab di luar domain dan dilarang mengarang fakta."
                     ),
+                    "skor_tertinggi": best_similarity,
                     "contexts": [],
+                },
+                ensure_ascii=False,
+            )
+
+        if not primary_confident:
+            return json.dumps(
+                {
+                    "status": "LOW_CONFIDENCE_CONTEXT",
+                    "peringatan": (
+                        "Kecocokan dokumen RENDAH. Gunakan hanya jika isinya benar-benar menjawab"
+                        " pertanyaan, sebutkan bahwa kecocokannya rendah; jika tidak, nyatakan"
+                        " informasi tidak tercantum pada SOP."
+                    ),
+                    "contexts": accepted_chunks,
                 },
                 ensure_ascii=False,
             )

@@ -14,6 +14,9 @@ if str(SRC_DIR) not in sys.path:
 
 from csp_solver import VoucherCSPSolver
 
+# Constraint G1 (SOP_08_Ketentuan_Subsidi_Platform, Bab II Pasal 2): total manfaat per checkout maks. Rp100.000.
+SUBSIDY_CAP_G1 = 100000.0
+
 mcp = FastMCP("VoucherWise-Business-Tools")
 DATA_PATH = PROJECT_ROOT / "Data" / "vouchers_real.json"
 
@@ -100,13 +103,17 @@ def optimasi_kombinasi_voucher(
     vouchers = _load_vouchers()
     metode = validated.metode_pembayaran.strip().upper()
 
-    filtered_vouchers = []
+    # SOP_04 Bab II: voucher mitra pembayaran HANYA sah bila pengguna memilih metode yang sesuai.
+    # Metode "ALL" (belum diketahui) -> hanya voucher universal; voucher khusus metode dicatat terpisah.
+    filtered_vouchers, khusus_tidak_diikutkan = [], []
     for v in vouchers:
       req_pay = str(v.get("payment_method", "ALL")).upper()
-      if metode == "ALL" or req_pay in ("ALL", "", metode):
+      if req_pay in ("ALL", "") or req_pay == metode:
         filtered_vouchers.append(v)
+      else:
+        khusus_tidak_diikutkan.append({"kode": v.get("code") or v.get("name"), "hanya_untuk_metode": req_pay})
 
-    solver = VoucherCSPSolver(filtered_vouchers, validated.subtotal_belanja)
+    solver = VoucherCSPSolver(filtered_vouchers, validated.subtotal_belanja, subsidy_cap=SUBSIDY_CAP_G1)
     selected_vouchers, max_benefit, exec_time = solver.solve_backtracking()
 
     terpilih = []
@@ -126,7 +133,11 @@ def optimasi_kombinasi_voucher(
             "subtotal_awal_rp": validated.subtotal_belanja,
             "metode_pembayaran": metode,
             "voucher_terpilih": terpilih,
+            "voucher_khusus_metode_tidak_diikutkan": khusus_tidak_diikutkan,
             "total_penghematan_rp": max_benefit,
+            "nilai_voucher_sebelum_plafon_rp": solver.last_raw_benefit,
+            "plafon_subsidi_g1_rp": SUBSIDY_CAP_G1,
+            "terkena_plafon": solver.last_raw_benefit > SUBSIDY_CAP_G1,
             "total_bayar_akhir_rp": total_bayar,
             "statistik_csp": {
                 "node_dieksplorasi": getattr(solver, "nodes_explored", None),
@@ -136,11 +147,6 @@ def optimasi_kombinasi_voucher(
         },
         ensure_ascii=False,
     )
-  except Exception as exc:
-    return json.dumps(
-        {"status": "error", "message": f"Kesalahan eksekusi CSP Solver: {exc}"}
-    )
-    
   except Exception as exc:
     return json.dumps(
         {"status": "error", "message": f"Kesalahan eksekusi CSP Solver: {exc}"}
@@ -192,15 +198,30 @@ def validasi_manual_voucher(
     v = vouchers[idx]
     v_name = v.get("code") or v.get("name")
     if not solver.is_consistent(idx, assignment):
+      # Tentukan penyebab spesifik agar jawaban agen tidak menebak ("A atau B").
+      min_p = float(v.get("min_purchase", 0) or 0)
+      if validated.subtotal_belanja < min_p:
+        jenis = "MINIMUM_BELANJA"
+        bentrok = None
+        alasan = (f"Voucher '{v_name}' mensyaratkan minimum belanja Rp{min_p:,.0f}, sedangkan subtotal "
+                  f"Rp{validated.subtotal_belanja:,.0f} belum memenuhinya.")
+      else:
+        jenis = "SALING_EKSKLUSIF"
+        bentrok = None
+        for prev_idx, st in assignment.items():
+          pv = vouchers[prev_idx]
+          if st == 1 and (v.get("category") in pv.get("mutually_exclusive_with", [])
+                          or pv.get("category") in v.get("mutually_exclusive_with", [])):
+            bentrok = pv.get("code") or pv.get("name")
+            break
+        alasan = (f"Voucher '{v_name}' saling eksklusif dengan voucher '{bentrok}' "
+                  f"(kategori yang sama: {v.get('category')}), sehingga tidak boleh digabung dalam satu transaksi.")
       return json.dumps({
           "status": "invalid_combination",
           "voucher_gagal": v_name,
-          "alasan": (
-              f"Voucher '{v_name}' melanggar syarat minimum belanja "
-              f"(Rp{v.get('min_purchase', 0):,.0f}) atau saling eksklusif "
-              f"({v.get('mutually_exclusive_with', [])}) dengan voucher lain"
-              " yang dipilih."
-          ),
+          "jenis_pelanggaran": jenis,
+          "voucher_bentrok": bentrok,
+          "alasan": alasan,
       })
     assignment[idx] = 1
     total_benefit += solver.calculate_single_benefit(v)
