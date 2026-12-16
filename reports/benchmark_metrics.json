@@ -1,38 +1,399 @@
 {
-  "threshold": 0.35,
+  "threshold": 0.55,
   "per_query": [
     {
-      "id": "Q1",
+      "id": "Q01",
       "type": "Literal",
       "expected_source": "SOP_01_Syarat_Voucher_Platform.txt",
-      "top_1": "DOC_UNKNOWN",
+      "top_1": "SOP_01_Syarat_Voucher_Platform.txt",
       "top_5": [
-        "DOC_UNKNOWN",
-        "DOC_UNKNOWN",
-        "DOC_UNKNOWN"
+        "SOP_01_Syarat_Voucher_Platform.txt",
+        "SOP_08_Ketentuan_Subsidi_Platform.txt",
+        "SOP_08_Ketentuan_Subsidi_Platform.txt",
+        "SOP_01_Syarat_Voucher_Platform.txt",
+        "SOP_05_Voucher_Toko_Penjual.txt"
       ],
-      "similarity_score": 0.4546494483947754,
+      "similarity_score": 0.6793345212936401,
+      "accepted_at_threshold": true,
+      "status": "PASSED",
+      "hit_at_1": 1.0,
+      "hit_at_3": 1.0,
+      "precision_at_3": 0.3333333333333333,
+      "recall_at_5": 1.0,
+      "mrr": 1.0
+    },
+    {
+      "id": "Q02",
+      "type": "Literal",
+      "expected_source": "SOP_02_Subsidi_Gratis_Ongkir.txt",
+      "top_1": "SOP_02_Subsidi_Gratis_Ongkir.txt",
+      "top_5": [
+        "SOP_02_Subsidi_Gratis_Ongkir.txt",
+        "SOP_02_Subsidi_Gratis_Ongkir.txt",
+        "SOP_08_Ketentuan_Subsidi_Platform.txt",
+        "SOP_02_Subsidi_Gratis_Ongkir.txt",
+        "SOP_08_Ketentuan_Subsidi_Platform.txt"
+      ],
+      "similarity_score": 0.8244513869285583,
+      "accepted_at_threshold": true,
+      "status": "PASSED",
+      "hit_at_1": 1.0,
+      "hit_at_3": 1.0,
+      "precision_at_3": 0.6666666666666666,
+      "recall_at_5": 1.0,
+      "mrr": 1.0
+    },
+    {
+      "id": "Q03",
+      "type": "Literal",
+      "expected_source": "SOP_03_Mekanisme_Cashback.txt",
+      "top_1": "SOP_03_Mekanisme_Cashback.txt",
+      "top_5": [
+        "SOP_03_Mekanisme_Cashback.txt",
+        "SOP_03_Mekanisme_Cashback.txt",
+        "SOP_01_Syarat_Voucher_Platform.txt",
+        "SOP_02_Subsidi_Gratis_Ongkir.txt",
+        "SOP_09_Segmen_Pengguna_Voucher.txt"
+      ],
+      "similarity_score": 0.5738300681114197,
+      "accepted_at_threshold": true,
+      "status": "PASSED",
+      "hit_at_1": 1.0,
+      "hit_at_3": 1.0,
+      "precision_at_3": 0.6666666666666666,
+      "recall_at_5": 1.0,
+      "mrr": 1.0
+    },
+    {
+      "id": "Q04",
+      "type": "Literal",
+      "expected_source": "SOP_04_Aturan_Metode_Pembayaran.txt",
+      "top_1": "SOP_04_Aturan_Metode_Pembayaran.txt",
+      "top_5": [
+        "SOP_04_Aturan_Metode_Pembayaran.txt",
+        "SOP_08_Ketentuan_Subsidi_Platform.txt",
+        "SOP_05_Voucher_Toko_Penjual.txt",
+        "SOP_11_Penanganan_Kendala_Transaksi.txt",
+        "SOP_03_Mekanisme_Cashback.txt"
+      ],
+      "similarity_score": 0.7183173894882202,
+      "accepted_at_threshold": true,
+      "status": "PASSED",
+      "hit_at_1": 1.0,
+      "hit_at_3": 1.0,
+      "precision_at_3": 0.3333333333333333,
+      "recall_at_5": 1.0,
+      "mrr": 1.0
+    },
+    {
+      "id": "Q05",
+      "type": "Literal",
+      "expected_source": "SOP_05_Voucher_Toko_Penjual.txt",
+      "top_1": "SOP_05_Voucher_Toko_Penjual.txt",
+      "top_5": [
+        "SOP_05_Voucher_Toko_Penjual.txt",
+        "SOP_01_Syarat_Voucher_Platform.txt",
+        "SOP_01_Syarat_Voucher_Platform.txt",
+        "SOP_05_Voucher_Toko_Penjual.txt",
+        "SOP_08_Ketentuan_Subsidi_Platform.txt"
+      ],
+      "similarity_score": 0.7139558792114258,
+      "accepted_at_threshold": true,
+      "status": "PASSED",
+      "hit_at_1": 1.0,
+      "hit_at_3": 1.0,
+      "precision_at_3": 0.3333333333333333,
+      "recall_at_5": 1.0,
+      "mrr": 1.0
+    },
+    {
+      "id": "Q06",
+      "type": "Literal",
+      "expected_source": "SOP_06_Kebijakan_Pengembalian_Retur.txt",
+      "top_1": "SOP_06_Kebijakan_Pengembalian_Retur.txt",
+      "top_5": [
+        "SOP_06_Kebijakan_Pengembalian_Retur.txt",
+        "SOP_06_Kebijakan_Pengembalian_Retur.txt",
+        "SOP_05_Voucher_Toko_Penjual.txt",
+        "SOP_04_Aturan_Metode_Pembayaran.txt",
+        "SOP_01_Syarat_Voucher_Platform.txt"
+      ],
+      "similarity_score": 0.7139506340026855,
+      "accepted_at_threshold": true,
+      "status": "PASSED",
+      "hit_at_1": 1.0,
+      "hit_at_3": 1.0,
+      "precision_at_3": 0.6666666666666666,
+      "recall_at_5": 1.0,
+      "mrr": 1.0
+    },
+    {
+      "id": "Q07",
+      "type": "Literal",
+      "expected_source": "SOP_07_Deteksi_Kecurangan_Voucher.txt",
+      "top_1": "SOP_02_Subsidi_Gratis_Ongkir.txt",
+      "top_5": [
+        "SOP_02_Subsidi_Gratis_Ongkir.txt",
+        "SOP_01_Syarat_Voucher_Platform.txt",
+        "SOP_03_Mekanisme_Cashback.txt",
+        "SOP_03_Mekanisme_Cashback.txt",
+        "SOP_07_Deteksi_Kecurangan_Voucher.txt"
+      ],
+      "similarity_score": 0.5866712331771851,
       "accepted_at_threshold": true,
       "status": "PASSED",
       "hit_at_1": 0.0,
       "hit_at_3": 0.0,
       "precision_at_3": 0.0,
-      "recall_at_5": 0.0,
-      "mrr": 0.0
+      "recall_at_5": 1.0,
+      "mrr": 0.2
     },
     {
-      "id": "Q2",
+      "id": "Q08",
+      "type": "Literal",
+      "expected_source": "SOP_08_Ketentuan_Subsidi_Platform.txt",
+      "top_1": "SOP_08_Ketentuan_Subsidi_Platform.txt",
+      "top_5": [
+        "SOP_08_Ketentuan_Subsidi_Platform.txt",
+        "SOP_01_Syarat_Voucher_Platform.txt",
+        "SOP_08_Ketentuan_Subsidi_Platform.txt",
+        "SOP_02_Subsidi_Gratis_Ongkir.txt",
+        "SOP_04_Aturan_Metode_Pembayaran.txt"
+      ],
+      "similarity_score": 0.7409055233001709,
+      "accepted_at_threshold": true,
+      "status": "PASSED",
+      "hit_at_1": 1.0,
+      "hit_at_3": 1.0,
+      "precision_at_3": 0.6666666666666666,
+      "recall_at_5": 1.0,
+      "mrr": 1.0
+    },
+    {
+      "id": "Q09",
+      "type": "Literal",
+      "expected_source": "SOP_09_Segmen_Pengguna_Voucher.txt",
+      "top_1": "SOP_09_Segmen_Pengguna_Voucher.txt",
+      "top_5": [
+        "SOP_09_Segmen_Pengguna_Voucher.txt",
+        "SOP_09_Segmen_Pengguna_Voucher.txt",
+        "SOP_09_Segmen_Pengguna_Voucher.txt",
+        "SOP_01_Syarat_Voucher_Platform.txt",
+        "SOP_02_Subsidi_Gratis_Ongkir.txt"
+      ],
+      "similarity_score": 0.6070901155471802,
+      "accepted_at_threshold": true,
+      "status": "PASSED",
+      "hit_at_1": 1.0,
+      "hit_at_3": 1.0,
+      "precision_at_3": 1.0,
+      "recall_at_5": 1.0,
+      "mrr": 1.0
+    },
+    {
+      "id": "Q10",
+      "type": "Literal",
+      "expected_source": "SOP_10_Prosedur_Eksklusivitas_Promo.txt",
+      "top_1": "SOP_10_Prosedur_Eksklusivitas_Promo.txt",
+      "top_5": [
+        "SOP_10_Prosedur_Eksklusivitas_Promo.txt",
+        "SOP_10_Prosedur_Eksklusivitas_Promo.txt",
+        "SOP_01_Syarat_Voucher_Platform.txt",
+        "SOP_05_Voucher_Toko_Penjual.txt",
+        "SOP_03_Mekanisme_Cashback.txt"
+      ],
+      "similarity_score": 0.7749713659286499,
+      "accepted_at_threshold": true,
+      "status": "PASSED",
+      "hit_at_1": 1.0,
+      "hit_at_3": 1.0,
+      "precision_at_3": 0.6666666666666666,
+      "recall_at_5": 1.0,
+      "mrr": 1.0
+    },
+    {
+      "id": "Q11",
+      "type": "Literal",
+      "expected_source": "SOP_11_Penanganan_Kendala_Transaksi.txt",
+      "top_1": "SOP_11_Penanganan_Kendala_Transaksi.txt",
+      "top_5": [
+        "SOP_11_Penanganan_Kendala_Transaksi.txt",
+        "SOP_04_Aturan_Metode_Pembayaran.txt",
+        "SOP_08_Ketentuan_Subsidi_Platform.txt",
+        "SOP_04_Aturan_Metode_Pembayaran.txt",
+        "SOP_09_Segmen_Pengguna_Voucher.txt"
+      ],
+      "similarity_score": 0.5869538187980652,
+      "accepted_at_threshold": true,
+      "status": "PASSED",
+      "hit_at_1": 1.0,
+      "hit_at_3": 1.0,
+      "precision_at_3": 0.3333333333333333,
+      "recall_at_5": 1.0,
+      "mrr": 1.0
+    },
+    {
+      "id": "Q12",
+      "type": "Literal",
+      "expected_source": "SOP_12_Evaluasi_Kinerja_Promo.txt",
+      "top_1": "SOP_12_Evaluasi_Kinerja_Promo.txt",
+      "top_5": [
+        "SOP_12_Evaluasi_Kinerja_Promo.txt",
+        "SOP_01_Syarat_Voucher_Platform.txt",
+        "SOP_02_Subsidi_Gratis_Ongkir.txt",
+        "SOP_03_Mekanisme_Cashback.txt",
+        "SOP_08_Ketentuan_Subsidi_Platform.txt"
+      ],
+      "similarity_score": 0.6942156553268433,
+      "accepted_at_threshold": true,
+      "status": "PASSED",
+      "hit_at_1": 1.0,
+      "hit_at_3": 1.0,
+      "precision_at_3": 0.3333333333333333,
+      "recall_at_5": 1.0,
+      "mrr": 1.0
+    },
+    {
+      "id": "Q13",
       "type": "Sinonim",
       "expected_source": "SOP_02_Subsidi_Gratis_Ongkir.txt",
-      "top_1": "DOC_UNKNOWN",
+      "top_1": "SOP_02_Subsidi_Gratis_Ongkir.txt",
       "top_5": [
-        "DOC_UNKNOWN",
-        "DOC_UNKNOWN",
-        "DOC_UNKNOWN"
+        "SOP_02_Subsidi_Gratis_Ongkir.txt",
+        "SOP_02_Subsidi_Gratis_Ongkir.txt",
+        "SOP_02_Subsidi_Gratis_Ongkir.txt",
+        "SOP_02_Subsidi_Gratis_Ongkir.txt",
+        "SOP_03_Mekanisme_Cashback.txt"
       ],
-      "similarity_score": 0.42154985666275024,
+      "similarity_score": 0.4201863408088684,
+      "accepted_at_threshold": false,
+      "status": "FAILED",
+      "hit_at_1": 1.0,
+      "hit_at_3": 1.0,
+      "precision_at_3": 1.0,
+      "recall_at_5": 1.0,
+      "mrr": 1.0
+    },
+    {
+      "id": "Q14",
+      "type": "Sinonim",
+      "expected_source": "SOP_02_Subsidi_Gratis_Ongkir.txt",
+      "top_1": "SOP_02_Subsidi_Gratis_Ongkir.txt",
+      "top_5": [
+        "SOP_02_Subsidi_Gratis_Ongkir.txt",
+        "SOP_03_Mekanisme_Cashback.txt",
+        "SOP_02_Subsidi_Gratis_Ongkir.txt",
+        "SOP_06_Kebijakan_Pengembalian_Retur.txt",
+        "SOP_03_Mekanisme_Cashback.txt"
+      ],
+      "similarity_score": 0.415881872177124,
+      "accepted_at_threshold": false,
+      "status": "FAILED",
+      "hit_at_1": 1.0,
+      "hit_at_3": 1.0,
+      "precision_at_3": 0.6666666666666666,
+      "recall_at_5": 1.0,
+      "mrr": 1.0
+    },
+    {
+      "id": "Q15",
+      "type": "Sinonim",
+      "expected_source": "SOP_04_Aturan_Metode_Pembayaran.txt",
+      "top_1": "SOP_04_Aturan_Metode_Pembayaran.txt",
+      "top_5": [
+        "SOP_04_Aturan_Metode_Pembayaran.txt",
+        "SOP_03_Mekanisme_Cashback.txt",
+        "SOP_04_Aturan_Metode_Pembayaran.txt",
+        "SOP_03_Mekanisme_Cashback.txt",
+        "SOP_01_Syarat_Voucher_Platform.txt"
+      ],
+      "similarity_score": 0.5670136213302612,
       "accepted_at_threshold": true,
       "status": "PASSED",
+      "hit_at_1": 1.0,
+      "hit_at_3": 1.0,
+      "precision_at_3": 0.6666666666666666,
+      "recall_at_5": 1.0,
+      "mrr": 1.0
+    },
+    {
+      "id": "Q16",
+      "type": "Sinonim",
+      "expected_source": "SOP_03_Mekanisme_Cashback.txt",
+      "top_1": "SOP_03_Mekanisme_Cashback.txt",
+      "top_5": [
+        "SOP_03_Mekanisme_Cashback.txt",
+        "SOP_03_Mekanisme_Cashback.txt",
+        "SOP_03_Mekanisme_Cashback.txt",
+        "SOP_06_Kebijakan_Pengembalian_Retur.txt",
+        "SOP_06_Kebijakan_Pengembalian_Retur.txt"
+      ],
+      "similarity_score": 0.7955236434936523,
+      "accepted_at_threshold": true,
+      "status": "PASSED",
+      "hit_at_1": 1.0,
+      "hit_at_3": 1.0,
+      "precision_at_3": 1.0,
+      "recall_at_5": 1.0,
+      "mrr": 1.0
+    },
+    {
+      "id": "Q17",
+      "type": "Sinonim",
+      "expected_source": "SOP_05_Voucher_Toko_Penjual.txt",
+      "top_1": "SOP_05_Voucher_Toko_Penjual.txt",
+      "top_5": [
+        "SOP_05_Voucher_Toko_Penjual.txt",
+        "SOP_08_Ketentuan_Subsidi_Platform.txt",
+        "SOP_04_Aturan_Metode_Pembayaran.txt",
+        "SOP_06_Kebijakan_Pengembalian_Retur.txt",
+        "SOP_01_Syarat_Voucher_Platform.txt"
+      ],
+      "similarity_score": 0.7117012739181519,
+      "accepted_at_threshold": true,
+      "status": "PASSED",
+      "hit_at_1": 1.0,
+      "hit_at_3": 1.0,
+      "precision_at_3": 0.3333333333333333,
+      "recall_at_5": 1.0,
+      "mrr": 1.0
+    },
+    {
+      "id": "Q18",
+      "type": "Sinonim",
+      "expected_source": "SOP_11_Penanganan_Kendala_Transaksi.txt",
+      "top_1": "SOP_11_Penanganan_Kendala_Transaksi.txt",
+      "top_5": [
+        "SOP_11_Penanganan_Kendala_Transaksi.txt",
+        "SOP_05_Voucher_Toko_Penjual.txt",
+        "SOP_09_Segmen_Pengguna_Voucher.txt",
+        "SOP_04_Aturan_Metode_Pembayaran.txt",
+        "SOP_06_Kebijakan_Pengembalian_Retur.txt"
+      ],
+      "similarity_score": 0.7553730010986328,
+      "accepted_at_threshold": true,
+      "status": "PASSED",
+      "hit_at_1": 1.0,
+      "hit_at_3": 1.0,
+      "precision_at_3": 0.3333333333333333,
+      "recall_at_5": 1.0,
+      "mrr": 1.0
+    },
+    {
+      "id": "Q19",
+      "type": "Sinonim",
+      "expected_source": "SOP_09_Segmen_Pengguna_Voucher.txt",
+      "top_1": "SOP_12_Evaluasi_Kinerja_Promo.txt",
+      "top_5": [
+        "SOP_12_Evaluasi_Kinerja_Promo.txt",
+        "SOP_01_Syarat_Voucher_Platform.txt",
+        "SOP_10_Prosedur_Eksklusivitas_Promo.txt",
+        "SOP_01_Syarat_Voucher_Platform.txt",
+        "SOP_07_Deteksi_Kecurangan_Voucher.txt"
+      ],
+      "similarity_score": 0.3906407356262207,
+      "accepted_at_threshold": false,
+      "status": "FAILED",
       "hit_at_1": 0.0,
       "hit_at_3": 0.0,
       "precision_at_3": 0.0,
@@ -40,17 +401,250 @@
       "mrr": 0.0
     },
     {
-      "id": "Q3",
+      "id": "Q20",
+      "type": "Sinonim",
+      "expected_source": "SOP_08_Ketentuan_Subsidi_Platform.txt",
+      "top_1": "SOP_08_Ketentuan_Subsidi_Platform.txt",
+      "top_5": [
+        "SOP_08_Ketentuan_Subsidi_Platform.txt",
+        "SOP_05_Voucher_Toko_Penjual.txt",
+        "SOP_08_Ketentuan_Subsidi_Platform.txt",
+        "SOP_04_Aturan_Metode_Pembayaran.txt",
+        "SOP_01_Syarat_Voucher_Platform.txt"
+      ],
+      "similarity_score": 0.6794236302375793,
+      "accepted_at_threshold": true,
+      "status": "PASSED",
+      "hit_at_1": 1.0,
+      "hit_at_3": 1.0,
+      "precision_at_3": 0.6666666666666666,
+      "recall_at_5": 1.0,
+      "mrr": 1.0
+    },
+    {
+      "id": "Q21",
+      "type": "Sinonim",
+      "expected_source": "SOP_07_Deteksi_Kecurangan_Voucher.txt",
+      "top_1": "SOP_07_Deteksi_Kecurangan_Voucher.txt",
+      "top_5": [
+        "SOP_07_Deteksi_Kecurangan_Voucher.txt",
+        "SOP_04_Aturan_Metode_Pembayaran.txt",
+        "SOP_08_Ketentuan_Subsidi_Platform.txt",
+        "SOP_05_Voucher_Toko_Penjual.txt",
+        "SOP_02_Subsidi_Gratis_Ongkir.txt"
+      ],
+      "similarity_score": 0.7143502235412598,
+      "accepted_at_threshold": true,
+      "status": "PASSED",
+      "hit_at_1": 1.0,
+      "hit_at_3": 1.0,
+      "precision_at_3": 0.3333333333333333,
+      "recall_at_5": 1.0,
+      "mrr": 1.0
+    },
+    {
+      "id": "Q22",
+      "type": "Sinonim",
+      "expected_source": "SOP_06_Kebijakan_Pengembalian_Retur.txt",
+      "top_1": "SOP_06_Kebijakan_Pengembalian_Retur.txt",
+      "top_5": [
+        "SOP_06_Kebijakan_Pengembalian_Retur.txt",
+        "SOP_05_Voucher_Toko_Penjual.txt",
+        "SOP_06_Kebijakan_Pengembalian_Retur.txt",
+        "SOP_04_Aturan_Metode_Pembayaran.txt",
+        "SOP_01_Syarat_Voucher_Platform.txt"
+      ],
+      "similarity_score": 0.6452744007110596,
+      "accepted_at_threshold": true,
+      "status": "PASSED",
+      "hit_at_1": 1.0,
+      "hit_at_3": 1.0,
+      "precision_at_3": 0.6666666666666666,
+      "recall_at_5": 1.0,
+      "mrr": 1.0
+    },
+    {
+      "id": "Q23",
       "type": "Ambigu",
       "expected_source": "SOP_03_Mekanisme_Cashback.txt",
-      "top_1": "DOC_UNKNOWN",
+      "top_1": "SOP_03_Mekanisme_Cashback.txt",
       "top_5": [
-        "DOC_UNKNOWN",
-        "DOC_UNKNOWN",
-        "DOC_UNKNOWN"
+        "SOP_03_Mekanisme_Cashback.txt",
+        "SOP_03_Mekanisme_Cashback.txt",
+        "SOP_06_Kebijakan_Pengembalian_Retur.txt",
+        "SOP_06_Kebijakan_Pengembalian_Retur.txt",
+        "SOP_03_Mekanisme_Cashback.txt"
       ],
-      "similarity_score": 0.48564839363098145,
+      "similarity_score": 0.8463543057441711,
       "accepted_at_threshold": true,
+      "status": "PASSED",
+      "hit_at_1": 1.0,
+      "hit_at_3": 1.0,
+      "precision_at_3": 0.6666666666666666,
+      "recall_at_5": 1.0,
+      "mrr": 1.0
+    },
+    {
+      "id": "Q24",
+      "type": "Ambigu",
+      "expected_source": "SOP_02_Subsidi_Gratis_Ongkir.txt",
+      "top_1": "SOP_04_Aturan_Metode_Pembayaran.txt",
+      "top_5": [
+        "SOP_04_Aturan_Metode_Pembayaran.txt",
+        "SOP_05_Voucher_Toko_Penjual.txt",
+        "SOP_08_Ketentuan_Subsidi_Platform.txt",
+        "SOP_11_Penanganan_Kendala_Transaksi.txt",
+        "SOP_02_Subsidi_Gratis_Ongkir.txt"
+      ],
+      "similarity_score": 0.6612697839736938,
+      "accepted_at_threshold": true,
+      "status": "PASSED",
+      "hit_at_1": 0.0,
+      "hit_at_3": 0.0,
+      "precision_at_3": 0.0,
+      "recall_at_5": 1.0,
+      "mrr": 0.2
+    },
+    {
+      "id": "Q25",
+      "type": "Ambigu",
+      "expected_source": "SOP_04_Aturan_Metode_Pembayaran.txt",
+      "top_1": "SOP_04_Aturan_Metode_Pembayaran.txt",
+      "top_5": [
+        "SOP_04_Aturan_Metode_Pembayaran.txt",
+        "SOP_05_Voucher_Toko_Penjual.txt",
+        "SOP_04_Aturan_Metode_Pembayaran.txt",
+        "SOP_06_Kebijakan_Pengembalian_Retur.txt",
+        "SOP_03_Mekanisme_Cashback.txt"
+      ],
+      "similarity_score": 0.6479167342185974,
+      "accepted_at_threshold": true,
+      "status": "PASSED",
+      "hit_at_1": 1.0,
+      "hit_at_3": 1.0,
+      "precision_at_3": 0.6666666666666666,
+      "recall_at_5": 1.0,
+      "mrr": 1.0
+    },
+    {
+      "id": "Q26",
+      "type": "Ambigu",
+      "expected_source": "SOP_10_Prosedur_Eksklusivitas_Promo.txt",
+      "top_1": "SOP_10_Prosedur_Eksklusivitas_Promo.txt",
+      "top_5": [
+        "SOP_10_Prosedur_Eksklusivitas_Promo.txt",
+        "SOP_10_Prosedur_Eksklusivitas_Promo.txt",
+        "SOP_01_Syarat_Voucher_Platform.txt",
+        "SOP_03_Mekanisme_Cashback.txt",
+        "SOP_05_Voucher_Toko_Penjual.txt"
+      ],
+      "similarity_score": 0.789082944393158,
+      "accepted_at_threshold": true,
+      "status": "PASSED",
+      "hit_at_1": 1.0,
+      "hit_at_3": 1.0,
+      "precision_at_3": 0.6666666666666666,
+      "recall_at_5": 1.0,
+      "mrr": 1.0
+    },
+    {
+      "id": "Q27",
+      "type": "Ambigu",
+      "expected_source": "SOP_06_Kebijakan_Pengembalian_Retur.txt",
+      "top_1": "SOP_05_Voucher_Toko_Penjual.txt",
+      "top_5": [
+        "SOP_05_Voucher_Toko_Penjual.txt",
+        "SOP_06_Kebijakan_Pengembalian_Retur.txt",
+        "SOP_04_Aturan_Metode_Pembayaran.txt",
+        "SOP_08_Ketentuan_Subsidi_Platform.txt",
+        "SOP_07_Deteksi_Kecurangan_Voucher.txt"
+      ],
+      "similarity_score": 0.673000156879425,
+      "accepted_at_threshold": true,
+      "status": "PASSED",
+      "hit_at_1": 0.0,
+      "hit_at_3": 1.0,
+      "precision_at_3": 0.3333333333333333,
+      "recall_at_5": 1.0,
+      "mrr": 0.5
+    },
+    {
+      "id": "Q28",
+      "type": "Ambigu",
+      "expected_source": "SOP_07_Deteksi_Kecurangan_Voucher.txt",
+      "top_1": "SOP_07_Deteksi_Kecurangan_Voucher.txt",
+      "top_5": [
+        "SOP_07_Deteksi_Kecurangan_Voucher.txt",
+        "SOP_04_Aturan_Metode_Pembayaran.txt",
+        "SOP_10_Prosedur_Eksklusivitas_Promo.txt",
+        "SOP_01_Syarat_Voucher_Platform.txt",
+        "SOP_12_Evaluasi_Kinerja_Promo.txt"
+      ],
+      "similarity_score": 0.5310645699501038,
+      "accepted_at_threshold": false,
+      "status": "FAILED",
+      "hit_at_1": 1.0,
+      "hit_at_3": 1.0,
+      "precision_at_3": 0.3333333333333333,
+      "recall_at_5": 1.0,
+      "mrr": 1.0
+    },
+    {
+      "id": "Q29",
+      "type": "Ambigu",
+      "expected_source": "SOP_09_Segmen_Pengguna_Voucher.txt",
+      "top_1": "SOP_09_Segmen_Pengguna_Voucher.txt",
+      "top_5": [
+        "SOP_09_Segmen_Pengguna_Voucher.txt",
+        "SOP_06_Kebijakan_Pengembalian_Retur.txt",
+        "SOP_03_Mekanisme_Cashback.txt",
+        "SOP_08_Ketentuan_Subsidi_Platform.txt",
+        "SOP_02_Subsidi_Gratis_Ongkir.txt"
+      ],
+      "similarity_score": 0.3503546714782715,
+      "accepted_at_threshold": false,
+      "status": "FAILED",
+      "hit_at_1": 1.0,
+      "hit_at_3": 1.0,
+      "precision_at_3": 0.3333333333333333,
+      "recall_at_5": 1.0,
+      "mrr": 1.0
+    },
+    {
+      "id": "Q30",
+      "type": "Ambigu",
+      "expected_source": "SOP_12_Evaluasi_Kinerja_Promo.txt",
+      "top_1": "SOP_12_Evaluasi_Kinerja_Promo.txt",
+      "top_5": [
+        "SOP_12_Evaluasi_Kinerja_Promo.txt",
+        "SOP_01_Syarat_Voucher_Platform.txt",
+        "SOP_03_Mekanisme_Cashback.txt",
+        "SOP_03_Mekanisme_Cashback.txt",
+        "SOP_12_Evaluasi_Kinerja_Promo.txt"
+      ],
+      "similarity_score": 0.5990545153617859,
+      "accepted_at_threshold": true,
+      "status": "PASSED",
+      "hit_at_1": 1.0,
+      "hit_at_3": 1.0,
+      "precision_at_3": 0.3333333333333333,
+      "recall_at_5": 1.0,
+      "mrr": 1.0
+    },
+    {
+      "id": "Q31",
+      "type": "OOD_1",
+      "expected_source": "NONE",
+      "top_1": "SOP_05_Voucher_Toko_Penjual.txt",
+      "top_5": [
+        "SOP_05_Voucher_Toko_Penjual.txt",
+        "SOP_04_Aturan_Metode_Pembayaran.txt",
+        "SOP_01_Syarat_Voucher_Platform.txt",
+        "SOP_03_Mekanisme_Cashback.txt",
+        "SOP_03_Mekanisme_Cashback.txt"
+      ],
+      "similarity_score": 0.09481799602508545,
+      "accepted_at_threshold": false,
       "status": "PASSED",
       "hit_at_1": 0.0,
       "hit_at_3": 0.0,
@@ -59,18 +653,20 @@
       "mrr": 0.0
     },
     {
-      "id": "Q4",
+      "id": "Q32",
       "type": "OOD_1",
       "expected_source": "NONE",
-      "top_1": "DOC_UNKNOWN",
+      "top_1": "SOP_03_Mekanisme_Cashback.txt",
       "top_5": [
-        "DOC_UNKNOWN",
-        "DOC_UNKNOWN",
-        "DOC_UNKNOWN"
+        "SOP_03_Mekanisme_Cashback.txt",
+        "SOP_12_Evaluasi_Kinerja_Promo.txt",
+        "SOP_11_Penanganan_Kendala_Transaksi.txt",
+        "SOP_05_Voucher_Toko_Penjual.txt",
+        "SOP_03_Mekanisme_Cashback.txt"
       ],
-      "similarity_score": 0.39023786783218384,
-      "accepted_at_threshold": true,
-      "status": "FAILED",
+      "similarity_score": 0.28748220205307007,
+      "accepted_at_threshold": false,
+      "status": "PASSED",
       "hit_at_1": 0.0,
       "hit_at_3": 0.0,
       "precision_at_3": 0.0,
@@ -78,18 +674,167 @@
       "mrr": 0.0
     },
     {
-      "id": "Q5",
+      "id": "Q33",
+      "type": "OOD_1",
+      "expected_source": "NONE",
+      "top_1": "SOP_09_Segmen_Pengguna_Voucher.txt",
+      "top_5": [
+        "SOP_09_Segmen_Pengguna_Voucher.txt",
+        "SOP_01_Syarat_Voucher_Platform.txt",
+        "SOP_10_Prosedur_Eksklusivitas_Promo.txt",
+        "SOP_12_Evaluasi_Kinerja_Promo.txt",
+        "SOP_05_Voucher_Toko_Penjual.txt"
+      ],
+      "similarity_score": 0.16671574115753174,
+      "accepted_at_threshold": false,
+      "status": "PASSED",
+      "hit_at_1": 0.0,
+      "hit_at_3": 0.0,
+      "precision_at_3": 0.0,
+      "recall_at_5": 0.0,
+      "mrr": 0.0
+    },
+    {
+      "id": "Q34",
+      "type": "OOD_1",
+      "expected_source": "NONE",
+      "top_1": "SOP_03_Mekanisme_Cashback.txt",
+      "top_5": [
+        "SOP_03_Mekanisme_Cashback.txt",
+        "SOP_03_Mekanisme_Cashback.txt",
+        "SOP_03_Mekanisme_Cashback.txt",
+        "SOP_01_Syarat_Voucher_Platform.txt",
+        "SOP_05_Voucher_Toko_Penjual.txt"
+      ],
+      "similarity_score": 0.22293329238891602,
+      "accepted_at_threshold": false,
+      "status": "PASSED",
+      "hit_at_1": 0.0,
+      "hit_at_3": 0.0,
+      "precision_at_3": 0.0,
+      "recall_at_5": 0.0,
+      "mrr": 0.0
+    },
+    {
+      "id": "Q35",
+      "type": "OOD_1",
+      "expected_source": "NONE",
+      "top_1": "SOP_02_Subsidi_Gratis_Ongkir.txt",
+      "top_5": [
+        "SOP_02_Subsidi_Gratis_Ongkir.txt",
+        "SOP_02_Subsidi_Gratis_Ongkir.txt",
+        "SOP_02_Subsidi_Gratis_Ongkir.txt",
+        "SOP_09_Segmen_Pengguna_Voucher.txt",
+        "SOP_02_Subsidi_Gratis_Ongkir.txt"
+      ],
+      "similarity_score": 0.12003523111343384,
+      "accepted_at_threshold": false,
+      "status": "PASSED",
+      "hit_at_1": 0.0,
+      "hit_at_3": 0.0,
+      "precision_at_3": 0.0,
+      "recall_at_5": 0.0,
+      "mrr": 0.0
+    },
+    {
+      "id": "Q36",
+      "type": "OOD_1",
+      "expected_source": "NONE",
+      "top_1": "SOP_03_Mekanisme_Cashback.txt",
+      "top_5": [
+        "SOP_03_Mekanisme_Cashback.txt",
+        "SOP_08_Ketentuan_Subsidi_Platform.txt",
+        "SOP_01_Syarat_Voucher_Platform.txt",
+        "SOP_02_Subsidi_Gratis_Ongkir.txt",
+        "SOP_02_Subsidi_Gratis_Ongkir.txt"
+      ],
+      "similarity_score": 0.13214349746704102,
+      "accepted_at_threshold": false,
+      "status": "PASSED",
+      "hit_at_1": 0.0,
+      "hit_at_3": 0.0,
+      "precision_at_3": 0.0,
+      "recall_at_5": 0.0,
+      "mrr": 0.0
+    },
+    {
+      "id": "Q37",
+      "type": "OOD_1",
+      "expected_source": "NONE",
+      "top_1": "SOP_07_Deteksi_Kecurangan_Voucher.txt",
+      "top_5": [
+        "SOP_07_Deteksi_Kecurangan_Voucher.txt",
+        "SOP_12_Evaluasi_Kinerja_Promo.txt",
+        "SOP_02_Subsidi_Gratis_Ongkir.txt",
+        "SOP_07_Deteksi_Kecurangan_Voucher.txt",
+        "SOP_12_Evaluasi_Kinerja_Promo.txt"
+      ],
+      "similarity_score": 0.23348671197891235,
+      "accepted_at_threshold": false,
+      "status": "PASSED",
+      "hit_at_1": 0.0,
+      "hit_at_3": 0.0,
+      "precision_at_3": 0.0,
+      "recall_at_5": 0.0,
+      "mrr": 0.0
+    },
+    {
+      "id": "Q38",
       "type": "OOD_2",
       "expected_source": "NONE",
-      "top_1": "DOC_UNKNOWN",
+      "top_1": "SOP_04_Aturan_Metode_Pembayaran.txt",
       "top_5": [
-        "DOC_UNKNOWN",
-        "DOC_UNKNOWN",
-        "DOC_UNKNOWN"
+        "SOP_04_Aturan_Metode_Pembayaran.txt",
+        "SOP_01_Syarat_Voucher_Platform.txt",
+        "SOP_01_Syarat_Voucher_Platform.txt",
+        "SOP_01_Syarat_Voucher_Platform.txt",
+        "SOP_09_Segmen_Pengguna_Voucher.txt"
       ],
-      "similarity_score": 0.3983604311943054,
-      "accepted_at_threshold": true,
-      "status": "FAILED",
+      "similarity_score": 0.2051982283592224,
+      "accepted_at_threshold": false,
+      "status": "PASSED",
+      "hit_at_1": 0.0,
+      "hit_at_3": 0.0,
+      "precision_at_3": 0.0,
+      "recall_at_5": 0.0,
+      "mrr": 0.0
+    },
+    {
+      "id": "Q39",
+      "type": "OOD_2",
+      "expected_source": "NONE",
+      "top_1": "SOP_02_Subsidi_Gratis_Ongkir.txt",
+      "top_5": [
+        "SOP_02_Subsidi_Gratis_Ongkir.txt",
+        "SOP_02_Subsidi_Gratis_Ongkir.txt",
+        "SOP_08_Ketentuan_Subsidi_Platform.txt",
+        "SOP_01_Syarat_Voucher_Platform.txt",
+        "SOP_08_Ketentuan_Subsidi_Platform.txt"
+      ],
+      "similarity_score": 0.5407537221908569,
+      "accepted_at_threshold": false,
+      "status": "PASSED",
+      "hit_at_1": 0.0,
+      "hit_at_3": 0.0,
+      "precision_at_3": 0.0,
+      "recall_at_5": 0.0,
+      "mrr": 0.0
+    },
+    {
+      "id": "Q40",
+      "type": "OOD_2",
+      "expected_source": "NONE",
+      "top_1": "SOP_04_Aturan_Metode_Pembayaran.txt",
+      "top_5": [
+        "SOP_04_Aturan_Metode_Pembayaran.txt",
+        "SOP_05_Voucher_Toko_Penjual.txt",
+        "SOP_01_Syarat_Voucher_Platform.txt",
+        "SOP_04_Aturan_Metode_Pembayaran.txt",
+        "SOP_03_Mekanisme_Cashback.txt"
+      ],
+      "similarity_score": 0.48428916931152344,
+      "accepted_at_threshold": false,
+      "status": "PASSED",
       "hit_at_1": 0.0,
       "hit_at_3": 0.0,
       "precision_at_3": 0.0,
@@ -100,91 +845,91 @@
   "table_17": [
     {
       "kategori": "Literal",
-      "n_queries": 1,
-      "hit_at_1": 0.0,
-      "hit_at_3": 0.0,
-      "precision_at_3": 0.0,
-      "recall_at_5": 0.0,
-      "mrr": 0.0,
+      "n_queries": 12,
+      "hit_at_1": 0.9166666666666666,
+      "hit_at_3": 0.9166666666666666,
+      "precision_at_3": 0.49999999999999994,
+      "recall_at_5": 1.0,
+      "mrr": 0.9333333333333332,
       "tingkat_penolakan": null
     },
     {
       "kategori": "Sinonim/parafrase",
-      "n_queries": 1,
-      "hit_at_1": 0.0,
-      "hit_at_3": 0.0,
-      "precision_at_3": 0.0,
-      "recall_at_5": 0.0,
-      "mrr": 0.0,
+      "n_queries": 10,
+      "hit_at_1": 0.9,
+      "hit_at_3": 0.9,
+      "precision_at_3": 0.5666666666666667,
+      "recall_at_5": 0.9,
+      "mrr": 0.9,
       "tingkat_penolakan": null
     },
     {
       "kategori": "Ambigu",
-      "n_queries": 1,
-      "hit_at_1": 0.0,
-      "hit_at_3": 0.0,
-      "precision_at_3": 0.0,
-      "recall_at_5": 0.0,
-      "mrr": 0.0,
+      "n_queries": 8,
+      "hit_at_1": 0.75,
+      "hit_at_3": 0.875,
+      "precision_at_3": 0.41666666666666674,
+      "recall_at_5": 1.0,
+      "mrr": 0.8375,
       "tingkat_penolakan": null
     },
     {
       "kategori": "Out-of-domain",
-      "n_queries": 2,
+      "n_queries": 10,
       "hit_at_1": null,
       "hit_at_3": null,
       "precision_at_3": null,
       "recall_at_5": null,
       "mrr": null,
-      "tingkat_penolakan": 0.0
+      "tingkat_penolakan": 1.0
     }
   ],
   "sweep_0_20_0_60": [
     {
       "threshold": 0.2,
       "relevant_accepted_rate": 1.0,
-      "ood_rejection_rate": 0.0
+      "ood_rejection_rate": 0.4
     },
     {
       "threshold": 0.25,
       "relevant_accepted_rate": 1.0,
-      "ood_rejection_rate": 0.0
+      "ood_rejection_rate": 0.7
     },
     {
       "threshold": 0.3,
       "relevant_accepted_rate": 1.0,
-      "ood_rejection_rate": 0.0
+      "ood_rejection_rate": 0.8
     },
     {
       "threshold": 0.35,
       "relevant_accepted_rate": 1.0,
-      "ood_rejection_rate": 0.0
+      "ood_rejection_rate": 0.8
     },
     {
       "threshold": 0.4,
-      "relevant_accepted_rate": 1.0,
-      "ood_rejection_rate": 1.0
+      "relevant_accepted_rate": 0.9333333333333333,
+      "ood_rejection_rate": 0.8
     },
     {
       "threshold": 0.45,
-      "relevant_accepted_rate": 0.6666666666666666,
-      "ood_rejection_rate": 1.0
+      "relevant_accepted_rate": 0.8666666666666667,
+      "ood_rejection_rate": 0.8
     },
     {
       "threshold": 0.5,
-      "relevant_accepted_rate": 0.0,
-      "ood_rejection_rate": 1.0
+      "relevant_accepted_rate": 0.8666666666666667,
+      "ood_rejection_rate": 0.9
     },
     {
       "threshold": 0.55,
-      "relevant_accepted_rate": 0.0,
+      "relevant_accepted_rate": 0.8333333333333334,
       "ood_rejection_rate": 1.0
     },
     {
       "threshold": 0.6,
-      "relevant_accepted_rate": 0.0,
+      "relevant_accepted_rate": 0.6666666666666666,
       "ood_rejection_rate": 1.0
     }
   ],
-  "plot_saved": "C:\\Users\\user\\ecommerce-voucher-copilot\\reports\\threshold_sweep.png"
+  "plot_saved": "C:\\Users\\ASUS\\Downloads\\ecommerce-voucher-copilot-COBA\\reports\\threshold_sweep.png"
 }

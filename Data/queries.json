@@ -1,32 +1,242 @@
 [
   {
-    "id": "Q1",
+    "id": "Q01",
     "type": "Literal",
     "query": "Berapa batas maksimum diskon voucher platform reguler?",
     "expected_source": "SOP_01_Syarat_Voucher_Platform.txt"
   },
   {
-    "id": "Q2",
+    "id": "Q02",
+    "type": "Literal",
+    "query": "Berapa maksimal subsidi ongkos kirim untuk pengiriman antar-pulau?",
+    "expected_source": "SOP_02_Subsidi_Gratis_Ongkir.txt"
+  },
+  {
+    "id": "Q03",
+    "type": "Literal",
+    "query": "Berapa masa berlaku Koin Platform sejak diterima?",
+    "expected_source": "SOP_03_Mekanisme_Cashback.txt"
+  },
+  {
+    "id": "Q04",
+    "type": "Literal",
+    "query": "Berapa batas nilai transaksi COD agar voucher platform masih boleh dipakai?",
+    "expected_source": "SOP_04_Aturan_Metode_Pembayaran.txt"
+  },
+  {
+    "id": "Q05",
+    "type": "Literal",
+    "query": "Voucher toko dihitung lebih dulu atau voucher platform?",
+    "expected_source": "SOP_05_Voucher_Toko_Penjual.txt"
+  },
+  {
+    "id": "Q06",
+    "type": "Literal",
+    "query": "Apakah voucher yang sudah terpakai pada pesanan yang dibatalkan pembeli dapat diaktifkan ulang?",
+    "expected_source": "SOP_06_Kebijakan_Pengembalian_Retur.txt"
+  },
+  {
+    "id": "Q07",
+    "type": "Literal",
+    "query": "Berapa hari akun masuk blacklist jika terindikasi menyalahgunakan voucher?",
+    "expected_source": "SOP_07_Deteksi_Kecurangan_Voucher.txt"
+  },
+  {
+    "id": "Q08",
+    "type": "Literal",
+    "query": "Berapa batas maksimum total benefit voucher platform per transaksi?",
+    "expected_source": "SOP_08_Ketentuan_Subsidi_Platform.txt"
+  },
+  {
+    "id": "Q09",
+    "type": "Literal",
+    "query": "Siapa yang termasuk Pengguna Baru menurut klasifikasi segmen pengguna?",
+    "expected_source": "SOP_09_Segmen_Pengguna_Voucher.txt"
+  },
+  {
+    "id": "Q10",
+    "type": "Literal",
+    "query": "Apakah produk Flash Sale dapat digabungkan dengan Voucher Toko potongan nominal?",
+    "expected_source": "SOP_10_Prosedur_Eksklusivitas_Promo.txt"
+  },
+  {
+    "id": "Q11",
+    "type": "Literal",
+    "query": "Apa fungsi modul explain() ketika checkout promo gagal?",
+    "expected_source": "SOP_11_Penanganan_Kendala_Transaksi.txt"
+  },
+  {
+    "id": "Q12",
+    "type": "Literal",
+    "query": "Berapa batas waktu mesin rekomendasi voucher harus mengembalikan hasil?",
+    "expected_source": "SOP_12_Evaluasi_Kinerja_Promo.txt"
+  },
+  {
+    "id": "Q13",
     "type": "Sinonim",
     "query": "Apakah bisa gratis ongkir kalau kirim ke luar pulau?",
     "expected_source": "SOP_02_Subsidi_Gratis_Ongkir.txt"
   },
   {
-    "id": "Q3",
+    "id": "Q14",
+    "type": "Sinonim",
+    "query": "Kapan jatah gratis ongkir saya diperbarui lagi?",
+    "expected_source": "SOP_02_Subsidi_Gratis_Ongkir.txt"
+  },
+  {
+    "id": "Q15",
+    "type": "Sinonim",
+    "query": "Kalau saya ganti dompet digital saat konfirmasi akhir, bagaimana nasib promo GoPay saya?",
+    "expected_source": "SOP_04_Aturan_Metode_Pembayaran.txt"
+  },
+  {
+    "id": "Q16",
+    "type": "Sinonim",
+    "query": "Bisakah koin cashback saya ditarik menjadi uang tunai?",
+    "expected_source": "SOP_03_Mekanisme_Cashback.txt"
+  },
+  {
+    "id": "Q17",
+    "type": "Sinonim",
+    "query": "Kalau potongan dari toko membuat total keranjang di bawah syarat voucher platform, apa yang terjadi?",
+    "expected_source": "SOP_05_Voucher_Toko_Penjual.txt"
+  },
+  {
+    "id": "Q18",
+    "type": "Sinonim",
+    "query": "Bagaimana sistem menjelaskan kepada pengguna alasan sebuah voucher tidak bisa dipasang?",
+    "expected_source": "SOP_11_Penanganan_Kendala_Transaksi.txt"
+  },
+  {
+    "id": "Q19",
+    "type": "Sinonim",
+    "query": "Apakah saya yang sudah sering belanja boleh memakai promo khusus pendatang baru?",
+    "expected_source": "SOP_09_Segmen_Pengguna_Voucher.txt"
+  },
+  {
+    "id": "Q20",
+    "type": "Sinonim",
+    "query": "Gabungan diskon dari semua voucher dibatasi berapa dalam satu kali bayar?",
+    "expected_source": "SOP_08_Ketentuan_Subsidi_Platform.txt"
+  },
+  {
+    "id": "Q21",
+    "type": "Sinonim",
+    "query": "Memakai banyak akun atau bot untuk klaim voucher akan dikenai sanksi apa?",
+    "expected_source": "SOP_07_Deteksi_Kecurangan_Voucher.txt"
+  },
+  {
+    "id": "Q22",
+    "type": "Sinonim",
+    "query": "Jika pesanan batal karena penjual tidak mengirim barang, apakah voucher saya hangus?",
+    "expected_source": "SOP_06_Kebijakan_Pengembalian_Retur.txt"
+  },
+  {
+    "id": "Q23",
     "type": "Ambigu",
     "query": "Aturan penggunaan koin cashback",
     "expected_source": "SOP_03_Mekanisme_Cashback.txt"
   },
   {
-    "id": "Q4",
+    "id": "Q24",
+    "type": "Ambigu",
+    "query": "Syarat voucher ongkir",
+    "expected_source": "SOP_02_Subsidi_Gratis_Ongkir.txt"
+  },
+  {
+    "id": "Q25",
+    "type": "Ambigu",
+    "query": "Voucher untuk pembayaran COD",
+    "expected_source": "SOP_04_Aturan_Metode_Pembayaran.txt"
+  },
+  {
+    "id": "Q26",
+    "type": "Ambigu",
+    "query": "Voucher toko dan flash sale",
+    "expected_source": "SOP_10_Prosedur_Eksklusivitas_Promo.txt"
+  },
+  {
+    "id": "Q27",
+    "type": "Ambigu",
+    "query": "Refund pesanan yang memakai voucher",
+    "expected_source": "SOP_06_Kebijakan_Pengembalian_Retur.txt"
+  },
+  {
+    "id": "Q28",
+    "type": "Ambigu",
+    "query": "Akun diblokir dari promo",
+    "expected_source": "SOP_07_Deteksi_Kecurangan_Voucher.txt"
+  },
+  {
+    "id": "Q29",
+    "type": "Ambigu",
+    "query": "Welcome deal 50 persen",
+    "expected_source": "SOP_09_Segmen_Pengguna_Voucher.txt"
+  },
+  {
+    "id": "Q30",
+    "type": "Ambigu",
+    "query": "Kecepatan respon solver rekomendasi",
+    "expected_source": "SOP_12_Evaluasi_Kinerja_Promo.txt"
+  },
+  {
+    "id": "Q31",
     "type": "OOD_1",
     "query": "Bagaimana cara memasak rendang daging sapi?",
     "expected_source": "NONE"
   },
   {
-    "id": "Q5",
-    "type": "OOD_2",
+    "id": "Q32",
+    "type": "OOD_1",
     "query": "Berapa harga saham Apple hari ini di bursa?",
+    "expected_source": "NONE"
+  },
+  {
+    "id": "Q33",
+    "type": "OOD_1",
+    "query": "Siapa juara Liga Champions musim lalu?",
+    "expected_source": "NONE"
+  },
+  {
+    "id": "Q34",
+    "type": "OOD_1",
+    "query": "Bagaimana cara mengganti ban sepeda motor?",
+    "expected_source": "NONE"
+  },
+  {
+    "id": "Q35",
+    "type": "OOD_1",
+    "query": "Apa ibu kota negara Australia?",
+    "expected_source": "NONE"
+  },
+  {
+    "id": "Q36",
+    "type": "OOD_1",
+    "query": "Jelaskan proses fotosintesis pada tumbuhan.",
+    "expected_source": "NONE"
+  },
+  {
+    "id": "Q37",
+    "type": "OOD_1",
+    "query": "Bagaimana cara membuat akun Instagram?",
+    "expected_source": "NONE"
+  },
+  {
+    "id": "Q38",
+    "type": "OOD_2",
+    "query": "Rekomendasikan laptop gaming terbaik tahun ini.",
+    "expected_source": "NONE"
+  },
+  {
+    "id": "Q39",
+    "type": "OOD_2",
+    "query": "Berapa ongkos kirim reguler dari Jakarta ke Medan?",
+    "expected_source": "NONE"
+  },
+  {
+    "id": "Q40",
+    "type": "OOD_2",
+    "query": "Apakah voucher dapat dipakai untuk membeli emas batangan?",
     "expected_source": "NONE"
   }
 ]

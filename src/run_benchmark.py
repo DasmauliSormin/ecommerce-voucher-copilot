@@ -22,7 +22,11 @@ except ImportError:
         retrieve_context,
     )
 
-THRESHOLD = 0.35
+try:
+  from ecommerce_voucher_copilot.knowledge_base import config as _cfg
+except ImportError:
+  import config as _cfg
+THRESHOLD = getattr(_cfg, "SIMILARITY_THRESHOLD", 0.55)
 
 
 def _extract_source(res: dict | None) -> str:
