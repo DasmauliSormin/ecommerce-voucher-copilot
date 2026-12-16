@@ -1,0 +1,652 @@
+{
+  "n_queries": 20,
+  "summary": {
+    "Literal": {
+      "n": 10,
+      "hit1": 0.9,
+      "hit3": 1.0,
+      "p3": 0.6666666666666666,
+      "recall5": 1.0,
+      "mrr": 0.95,
+      "sim_min": 0.6494,
+      "sim_max": 0.7816
+    },
+    "Sinonim": {
+      "n": 3,
+      "hit1": 0.3333333333333333,
+      "hit3": 1.0,
+      "p3": 0.3333333333333333,
+      "recall5": 1.0,
+      "mrr": 0.6666666666666666,
+      "sim_min": 0.5882,
+      "sim_max": 0.6404
+    },
+    "OOD": {
+      "n": 7,
+      "sim_min": 0.1259,
+      "sim_max": 0.6142
+    }
+  },
+  "sweep": [
+    {
+      "threshold": 0.2,
+      "relevan_diterima": 1.0,
+      "ood_ditolak": 0.2857142857142857,
+      "seimbang": 0.6428571428571428
+    },
+    {
+      "threshold": 0.25,
+      "relevan_diterima": 1.0,
+      "ood_ditolak": 0.42857142857142855,
+      "seimbang": 0.7142857142857143
+    },
+    {
+      "threshold": 0.3,
+      "relevan_diterima": 1.0,
+      "ood_ditolak": 0.42857142857142855,
+      "seimbang": 0.7142857142857143
+    },
+    {
+      "threshold": 0.35,
+      "relevan_diterima": 1.0,
+      "ood_ditolak": 0.42857142857142855,
+      "seimbang": 0.7142857142857143
+    },
+    {
+      "threshold": 0.4,
+      "relevan_diterima": 1.0,
+      "ood_ditolak": 0.42857142857142855,
+      "seimbang": 0.7142857142857143
+    },
+    {
+      "threshold": 0.45,
+      "relevan_diterima": 1.0,
+      "ood_ditolak": 0.5714285714285714,
+      "seimbang": 0.7857142857142857
+    },
+    {
+      "threshold": 0.5,
+      "relevan_diterima": 1.0,
+      "ood_ditolak": 0.5714285714285714,
+      "seimbang": 0.7857142857142857
+    },
+    {
+      "threshold": 0.55,
+      "relevan_diterima": 1.0,
+      "ood_ditolak": 0.8571428571428571,
+      "seimbang": 0.9285714285714286
+    },
+    {
+      "threshold": 0.6,
+      "relevan_diterima": 0.9230769230769231,
+      "ood_ditolak": 0.8571428571428571,
+      "seimbang": 0.8901098901098901
+    },
+    {
+      "threshold": 0.65,
+      "relevan_diterima": 0.6923076923076923,
+      "ood_ditolak": 1.0,
+      "seimbang": 0.8461538461538461
+    },
+    {
+      "threshold": 0.7,
+      "relevan_diterima": 0.3076923076923077,
+      "ood_ditolak": 1.0,
+      "seimbang": 0.6538461538461539
+    },
+    {
+      "threshold": 0.75,
+      "relevan_diterima": 0.3076923076923077,
+      "ood_ditolak": 1.0,
+      "seimbang": 0.6538461538461539
+    },
+    {
+      "threshold": 0.8,
+      "relevan_diterima": 0.0,
+      "ood_ditolak": 1.0,
+      "seimbang": 0.5
+    }
+  ],
+  "per_query": [
+    {
+      "id": "H01",
+      "type": "Literal",
+      "group": "Literal",
+      "query": "Berapa kali per minggu pengguna terverifikasi boleh memakai voucher gratis ongkir?",
+      "expected": "SOP_02_Subsidi_Gratis_Ongkir.txt",
+      "top_docs": [
+        "SOP_02_Subsidi_Gratis_Ongkir.txt",
+        "SOP_08_Ketentuan_Subsidi_Platform.txt",
+        "SOP_01_Syarat_Voucher_Platform.txt",
+        "SOP_01_Syarat_Voucher_Platform.txt",
+        "SOP_05_Voucher_Toko_Penjual.txt"
+      ],
+      "top_sims": [
+        0.759,
+        0.5737,
+        0.5748,
+        0.5285,
+        0.5328
+      ],
+      "top1_sim": 0.759,
+      "hit1": 1.0,
+      "hit3": 1.0,
+      "p3": 0.3333333333333333,
+      "recall5": 1.0,
+      "mrr": 1.0
+    },
+    {
+      "id": "H02",
+      "type": "Literal",
+      "group": "Literal",
+      "query": "Berapa jarak maksimal pengiriman agar mendapat subsidi ongkos kirim?",
+      "expected": "SOP_02_Subsidi_Gratis_Ongkir.txt",
+      "top_docs": [
+        "SOP_02_Subsidi_Gratis_Ongkir.txt",
+        "SOP_02_Subsidi_Gratis_Ongkir.txt",
+        "SOP_02_Subsidi_Gratis_Ongkir.txt",
+        "SOP_01_Syarat_Voucher_Platform.txt",
+        "SOP_08_Ketentuan_Subsidi_Platform.txt"
+      ],
+      "top_sims": [
+        0.6791,
+        0.6561,
+        0.6114,
+        0.4189,
+        0.4635
+      ],
+      "top1_sim": 0.6791,
+      "hit1": 1.0,
+      "hit3": 1.0,
+      "p3": 1.0,
+      "recall5": 1.0,
+      "mrr": 1.0
+    },
+    {
+      "id": "H03",
+      "type": "Literal",
+      "group": "Literal",
+      "query": "Berapa persen maksimal koin boleh dipakai dari nilai transaksi baru?",
+      "expected": "SOP_03_Mekanisme_Cashback.txt",
+      "top_docs": [
+        "SOP_03_Mekanisme_Cashback.txt",
+        "SOP_03_Mekanisme_Cashback.txt",
+        "SOP_03_Mekanisme_Cashback.txt",
+        "SOP_03_Mekanisme_Cashback.txt",
+        "SOP_08_Ketentuan_Subsidi_Platform.txt"
+      ],
+      "top_sims": [
+        0.6413,
+        0.5375,
+        0.5678,
+        0.6522,
+        0.4934
+      ],
+      "top1_sim": 0.6522,
+      "hit1": 1.0,
+      "hit3": 1.0,
+      "p3": 1.0,
+      "recall5": 1.0,
+      "mrr": 1.0
+    },
+    {
+      "id": "H04",
+      "type": "Literal",
+      "group": "Literal",
+      "query": "Berapa lama koin cashback dikreditkan setelah transaksi selesai?",
+      "expected": "SOP_03_Mekanisme_Cashback.txt",
+      "top_docs": [
+        "SOP_03_Mekanisme_Cashback.txt",
+        "SOP_03_Mekanisme_Cashback.txt",
+        "SOP_03_Mekanisme_Cashback.txt",
+        "SOP_03_Mekanisme_Cashback.txt",
+        "SOP_06_Kebijakan_Pengembalian_Retur.txt"
+      ],
+      "top_sims": [
+        0.7814,
+        0.6506,
+        0.637,
+        0.5732,
+        0.604
+      ],
+      "top1_sim": 0.7814,
+      "hit1": 1.0,
+      "hit3": 1.0,
+      "p3": 1.0,
+      "recall5": 1.0,
+      "mrr": 1.0
+    },
+    {
+      "id": "H05",
+      "type": "Literal",
+      "group": "Literal",
+      "query": "Metode pembayaran apa saja yang didukung platform?",
+      "expected": "SOP_04_Aturan_Metode_Pembayaran.txt",
+      "top_docs": [
+        "SOP_04_Aturan_Metode_Pembayaran.txt",
+        "SOP_04_Aturan_Metode_Pembayaran.txt",
+        "SOP_04_Aturan_Metode_Pembayaran.txt",
+        "SOP_03_Mekanisme_Cashback.txt",
+        "SOP_04_Aturan_Metode_Pembayaran.txt"
+      ],
+      "top_sims": [
+        0.5867,
+        0.6826,
+        0.5817,
+        0.5245,
+        0.4837
+      ],
+      "top1_sim": 0.6826,
+      "hit1": 1.0,
+      "hit3": 1.0,
+      "p3": 1.0,
+      "recall5": 1.0,
+      "mrr": 1.0
+    },
+    {
+      "id": "H06",
+      "type": "Literal",
+      "group": "Literal",
+      "query": "Siapa yang menanggung beban voucher toko?",
+      "expected": "SOP_05_Voucher_Toko_Penjual.txt",
+      "top_docs": [
+        "SOP_05_Voucher_Toko_Penjual.txt",
+        "SOP_05_Voucher_Toko_Penjual.txt",
+        "SOP_01_Syarat_Voucher_Platform.txt",
+        "SOP_06_Kebijakan_Pengembalian_Retur.txt",
+        "SOP_08_Ketentuan_Subsidi_Platform.txt"
+      ],
+      "top_sims": [
+        0.6665,
+        0.5982,
+        0.5291,
+        0.5356,
+        0.6319
+      ],
+      "top1_sim": 0.6665,
+      "hit1": 1.0,
+      "hit3": 1.0,
+      "p3": 0.6666666666666666,
+      "recall5": 1.0,
+      "mrr": 1.0
+    },
+    {
+      "id": "H07",
+      "type": "Literal",
+      "group": "Literal",
+      "query": "Apakah dana refund sudah termasuk potongan voucher?",
+      "expected": "SOP_06_Kebijakan_Pengembalian_Retur.txt",
+      "top_docs": [
+        "SOP_06_Kebijakan_Pengembalian_Retur.txt",
+        "SOP_05_Voucher_Toko_Penjual.txt",
+        "SOP_08_Ketentuan_Subsidi_Platform.txt",
+        "SOP_04_Aturan_Metode_Pembayaran.txt",
+        "SOP_06_Kebijakan_Pengembalian_Retur.txt"
+      ],
+      "top_sims": [
+        0.7816,
+        0.5199,
+        0.5125,
+        0.5715,
+        0.3597
+      ],
+      "top1_sim": 0.7816,
+      "hit1": 1.0,
+      "hit3": 1.0,
+      "p3": 0.3333333333333333,
+      "recall5": 1.0,
+      "mrr": 1.0
+    },
+    {
+      "id": "H08",
+      "type": "Literal",
+      "group": "Literal",
+      "query": "Apa yang dilakukan sistem jika satu nomor telepon mengklaim voucher kuota terbatas lebih dari sekali dalam sehari?",
+      "expected": "SOP_07_Deteksi_Kecurangan_Voucher.txt",
+      "top_docs": [
+        "SOP_02_Subsidi_Gratis_Ongkir.txt",
+        "SOP_07_Deteksi_Kecurangan_Voucher.txt",
+        "SOP_05_Voucher_Toko_Penjual.txt",
+        "SOP_01_Syarat_Voucher_Platform.txt",
+        "SOP_01_Syarat_Voucher_Platform.txt"
+      ],
+      "top_sims": [
+        0.6538,
+        0.5553,
+        0.5678,
+        0.464,
+        0.5036
+      ],
+      "top1_sim": 0.6538,
+      "hit1": 0.0,
+      "hit3": 1.0,
+      "p3": 0.3333333333333333,
+      "recall5": 1.0,
+      "mrr": 0.5
+    },
+    {
+      "id": "H09",
+      "type": "Literal",
+      "group": "Literal",
+      "query": "Pengguna Setia harus menyelesaikan berapa transaksi dalam 30 hari terakhir?",
+      "expected": "SOP_09_Segmen_Pengguna_Voucher.txt",
+      "top_docs": [
+        "SOP_09_Segmen_Pengguna_Voucher.txt",
+        "SOP_03_Mekanisme_Cashback.txt",
+        "SOP_02_Subsidi_Gratis_Ongkir.txt",
+        "SOP_03_Mekanisme_Cashback.txt",
+        "SOP_04_Aturan_Metode_Pembayaran.txt"
+      ],
+      "top_sims": [
+        0.6248,
+        0.6494,
+        0.5562,
+        0.5983,
+        0.4453
+      ],
+      "top1_sim": 0.6494,
+      "hit1": 1.0,
+      "hit3": 1.0,
+      "p3": 0.3333333333333333,
+      "recall5": 1.0,
+      "mrr": 1.0
+    },
+    {
+      "id": "H10",
+      "type": "Literal",
+      "group": "Literal",
+      "query": "Mana yang diprioritaskan solver, diskon Flash Sale atau voucher toko reguler?",
+      "expected": "SOP_10_Prosedur_Eksklusivitas_Promo.txt",
+      "top_docs": [
+        "SOP_10_Prosedur_Eksklusivitas_Promo.txt",
+        "SOP_01_Syarat_Voucher_Platform.txt",
+        "SOP_10_Prosedur_Eksklusivitas_Promo.txt",
+        "SOP_01_Syarat_Voucher_Platform.txt",
+        "SOP_01_Syarat_Voucher_Platform.txt"
+      ],
+      "top_sims": [
+        0.7518,
+        0.7156,
+        0.6613,
+        0.5431,
+        0.4994
+      ],
+      "top1_sim": 0.7518,
+      "hit1": 1.0,
+      "hit3": 1.0,
+      "p3": 0.6666666666666666,
+      "recall5": 1.0,
+      "mrr": 1.0
+    },
+    {
+      "id": "H11",
+      "type": "Sinonim",
+      "group": "Sinonim",
+      "query": "Apakah saya masih boleh memakai voucher platform jika bayar di tempat untuk belanjaan di atas satu juta rupiah?",
+      "expected": "SOP_04_Aturan_Metode_Pembayaran.txt",
+      "top_docs": [
+        "SOP_08_Ketentuan_Subsidi_Platform.txt",
+        "SOP_04_Aturan_Metode_Pembayaran.txt",
+        "SOP_08_Ketentuan_Subsidi_Platform.txt",
+        "SOP_03_Mekanisme_Cashback.txt",
+        "SOP_05_Voucher_Toko_Penjual.txt"
+      ],
+      "top_sims": [
+        0.6404,
+        0.6324,
+        0.5567,
+        0.5198,
+        0.6113
+      ],
+      "top1_sim": 0.6404,
+      "hit1": 0.0,
+      "hit3": 1.0,
+      "p3": 0.3333333333333333,
+      "recall5": 1.0,
+      "mrr": 0.5
+    },
+    {
+      "id": "H12",
+      "type": "Sinonim",
+      "group": "Sinonim",
+      "query": "Apakah klaim voucher pasti berhasil kalau kuota harian sudah habis?",
+      "expected": "SOP_01_Syarat_Voucher_Platform.txt",
+      "top_docs": [
+        "SOP_02_Subsidi_Gratis_Ongkir.txt",
+        "SOP_01_Syarat_Voucher_Platform.txt",
+        "SOP_05_Voucher_Toko_Penjual.txt",
+        "SOP_06_Kebijakan_Pengembalian_Retur.txt",
+        "SOP_08_Ketentuan_Subsidi_Platform.txt"
+      ],
+      "top_sims": [
+        0.5882,
+        0.5832,
+        0.5812,
+        0.4866,
+        0.4416
+      ],
+      "top1_sim": 0.5882,
+      "hit1": 0.0,
+      "hit3": 1.0,
+      "p3": 0.3333333333333333,
+      "recall5": 1.0,
+      "mrr": 0.5
+    },
+    {
+      "id": "H13",
+      "type": "Sinonim",
+      "group": "Sinonim",
+      "query": "Apa yang dipakai untuk menilai seberapa efisien sebuah promo?",
+      "expected": "SOP_12_Evaluasi_Kinerja_Promo.txt",
+      "top_docs": [
+        "SOP_12_Evaluasi_Kinerja_Promo.txt",
+        "SOP_01_Syarat_Voucher_Platform.txt",
+        "SOP_08_Ketentuan_Subsidi_Platform.txt",
+        "SOP_01_Syarat_Voucher_Platform.txt",
+        "SOP_07_Deteksi_Kecurangan_Voucher.txt"
+      ],
+      "top_sims": [
+        0.6069,
+        0.5733,
+        0.4625,
+        0.4617,
+        0.3956
+      ],
+      "top1_sim": 0.6069,
+      "hit1": 1.0,
+      "hit3": 1.0,
+      "p3": 0.3333333333333333,
+      "recall5": 1.0,
+      "mrr": 1.0
+    },
+    {
+      "id": "H14",
+      "type": "OOD_1",
+      "group": "OOD",
+      "query": "Bagaimana cara mengurus paspor baru?",
+      "expected": "NONE",
+      "top_docs": [
+        "SOP_09_Segmen_Pengguna_Voucher.txt",
+        "SOP_03_Mekanisme_Cashback.txt",
+        "SOP_03_Mekanisme_Cashback.txt",
+        "SOP_05_Voucher_Toko_Penjual.txt",
+        "SOP_09_Segmen_Pengguna_Voucher.txt"
+      ],
+      "top_sims": [
+        0.2063,
+        0.1292,
+        0.1146,
+        0.1141,
+        0.0544
+      ],
+      "top1_sim": 0.2063,
+      "hit1": 0.0,
+      "hit3": 0.0,
+      "p3": 0.0,
+      "recall5": 0.0,
+      "mrr": 0.0
+    },
+    {
+      "id": "H15",
+      "type": "OOD_1",
+      "group": "OOD",
+      "query": "Siapa presiden pertama Indonesia?",
+      "expected": "NONE",
+      "top_docs": [
+        "SOP_05_Voucher_Toko_Penjual.txt",
+        "SOP_09_Segmen_Pengguna_Voucher.txt",
+        "SOP_09_Segmen_Pengguna_Voucher.txt",
+        "SOP_01_Syarat_Voucher_Platform.txt",
+        "SOP_08_Ketentuan_Subsidi_Platform.txt"
+      ],
+      "top_sims": [
+        0.0881,
+        0.134,
+        0.1256,
+        0.1238,
+        0.1135
+      ],
+      "top1_sim": 0.134,
+      "hit1": 0.0,
+      "hit3": 0.0,
+      "p3": 0.0,
+      "recall5": 0.0,
+      "mrr": 0.0
+    },
+    {
+      "id": "H16",
+      "type": "OOD_1",
+      "group": "OOD",
+      "query": "Berikan resep nasi goreng seafood.",
+      "expected": "NONE",
+      "top_docs": [
+        "SOP_03_Mekanisme_Cashback.txt",
+        "SOP_05_Voucher_Toko_Penjual.txt",
+        "SOP_07_Deteksi_Kecurangan_Voucher.txt",
+        "SOP_01_Syarat_Voucher_Platform.txt",
+        "SOP_01_Syarat_Voucher_Platform.txt"
+      ],
+      "top_sims": [
+        0.1259,
+        0.1109,
+        0.0905,
+        0.0877,
+        0.0748
+      ],
+      "top1_sim": 0.1259,
+      "hit1": 0.0,
+      "hit3": 0.0,
+      "p3": 0.0,
+      "recall5": 0.0,
+      "mrr": 0.0
+    },
+    {
+      "id": "H17",
+      "type": "OOD_1",
+      "group": "OOD",
+      "query": "Berapa kurs dolar terhadap rupiah hari ini?",
+      "expected": "NONE",
+      "top_docs": [
+        "SOP_03_Mekanisme_Cashback.txt",
+        "SOP_01_Syarat_Voucher_Platform.txt",
+        "SOP_12_Evaluasi_Kinerja_Promo.txt",
+        "SOP_03_Mekanisme_Cashback.txt",
+        "SOP_08_Ketentuan_Subsidi_Platform.txt"
+      ],
+      "top_sims": [
+        0.5019,
+        0.3585,
+        0.325,
+        0.3913,
+        0.3182
+      ],
+      "top1_sim": 0.5274,
+      "hit1": 0.0,
+      "hit3": 0.0,
+      "p3": 0.0,
+      "recall5": 0.0,
+      "mrr": 0.0
+    },
+    {
+      "id": "H18",
+      "type": "OOD_2",
+      "group": "OOD",
+      "query": "Apakah voucher bisa dipakai untuk membeli tiket pesawat?",
+      "expected": "NONE",
+      "top_docs": [
+        "SOP_05_Voucher_Toko_Penjual.txt",
+        "SOP_01_Syarat_Voucher_Platform.txt",
+        "SOP_06_Kebijakan_Pengembalian_Retur.txt",
+        "SOP_01_Syarat_Voucher_Platform.txt",
+        "SOP_04_Aturan_Metode_Pembayaran.txt"
+      ],
+      "top_sims": [
+        0.5132,
+        0.4347,
+        0.4516,
+        0.3755,
+        0.4498
+      ],
+      "top1_sim": 0.5132,
+      "hit1": 0.0,
+      "hit3": 0.0,
+      "p3": 0.0,
+      "recall5": 0.0,
+      "mrr": 0.0
+    },
+    {
+      "id": "H19",
+      "type": "OOD_2",
+      "group": "OOD",
+      "query": "Berapa tarif ongkos kirim ke Papua?",
+      "expected": "NONE",
+      "top_docs": [
+        "SOP_02_Subsidi_Gratis_Ongkir.txt",
+        "SOP_02_Subsidi_Gratis_Ongkir.txt",
+        "SOP_01_Syarat_Voucher_Platform.txt",
+        "SOP_02_Subsidi_Gratis_Ongkir.txt",
+        "SOP_02_Subsidi_Gratis_Ongkir.txt"
+      ],
+      "top_sims": [
+        0.6142,
+        0.4921,
+        0.3,
+        0.2405,
+        0.1396
+      ],
+      "top1_sim": 0.6142,
+      "hit1": 0.0,
+      "hit3": 0.0,
+      "p3": 0.0,
+      "recall5": 0.0,
+      "mrr": 0.0
+    },
+    {
+      "id": "H20",
+      "type": "OOD_2",
+      "group": "OOD",
+      "query": "Bagaimana cara menjadi penjual di marketplace lain?",
+      "expected": "NONE",
+      "top_docs": [
+        "SOP_05_Voucher_Toko_Penjual.txt",
+        "SOP_05_Voucher_Toko_Penjual.txt",
+        "SOP_02_Subsidi_Gratis_Ongkir.txt",
+        "SOP_01_Syarat_Voucher_Platform.txt",
+        "SOP_10_Prosedur_Eksklusivitas_Promo.txt"
+      ],
+      "top_sims": [
+        0.4422,
+        0.3486,
+        0.4167,
+        0.4068,
+        0.3315
+      ],
+      "top1_sim": 0.4422,
+      "hit1": 0.0,
+      "hit3": 0.0,
+      "p3": 0.0,
+      "recall5": 0.0,
+      "mrr": 0.0
+    }
+  ]
+}

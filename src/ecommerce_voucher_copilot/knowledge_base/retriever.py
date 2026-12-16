@@ -20,81 +20,8 @@ CHROMA_DIR = getattr(config, "CHROMA_DIR", None)
 COLLECTION_NAME = getattr(
     config, "COLLECTION_NAME", getattr(config, "CHROMA_COLLECTION_NAME", "vouchers")
 )
-SIMILARITY_THRESHOLD = 0.35
+SIMILARITY_THRESHOLD = getattr(config, "SIMILARITY_THRESHOLD", 0.55)
 DEFAULT_MODEL_KEY = getattr(config, "DEFAULT_MODEL_KEY", "minilm")
-
-_IN_DOMAIN_KEYWORDS = {
-    "voucher",
-    "kupon",
-    "promo",
-    "diskon",
-    "cashback",
-    "ongkir",
-    "gratis",
-    "belanja",
-    "keranjang",
-    "checkout",
-    "bayar",
-    "pembayaran",
-    "saldo",
-    "retur",
-    "refund",
-    "refunds",
-    "fraud",
-    "kecurangan",
-    "stacking",
-    "gabung",
-    "penggabungan",
-    "sop",
-    "kebijakan",
-    "syarat",
-    "ketentuan",
-    "minimal",
-    "minimum",
-    "maksimal",
-    "maksimum",
-    "toko",
-    "platform",
-    "akun",
-    "transaksi",
-    "pengiriman",
-    "kurir",
-    "pesanan",
-    "barang",
-    "produk",
-    "katalog",
-}
-
-_OOD_KEYWORDS = {
-    "resep",
-    "masak",
-    "memasak",
-    "kue",
-    "bolu",
-    "pandan",
-    "rendang",
-    "daging",
-    "sapi",
-    "ayam",
-    "goreng",
-    "rebus",
-    "panggang",
-    "bumbu",
-    "saham",
-    "cuaca",
-    "politik",
-    "film",
-    "lagu",
-    "bola",
-}
-
-
-def _is_out_of_domain(query: str) -> bool:
-    tokens = set(re.findall(r"[a-z0-9_]+", query.lower()))
-    has_in_domain = bool(tokens & _IN_DOMAIN_KEYWORDS)
-    has_ood = bool(tokens & _OOD_KEYWORDS)
-    return has_ood and not has_in_domain
-
 
 class KnowledgeBaseRetriever:
     def __init__(self, embedder_key: str = DEFAULT_MODEL_KEY):
@@ -107,7 +34,6 @@ class KnowledgeBaseRetriever:
 
     def retrieve(self, query: str, top_k: int = 1) -> List[Dict[str, Any]]:
         query_vector = self.embedder.embed_queries([query])[0]
-        is_ood = _is_out_of_domain(query)
 
         if self.collection.count() == 0:
             return [{
@@ -128,12 +54,10 @@ class KnowledgeBaseRetriever:
             for i in range(len(res["distances"][0])):
                 dist = res["distances"][0][i]
                 sim_score = float(1.0 - dist)
-                if is_ood:
-                    sim_score = min(sim_score, 0.20)
                 doc = res["documents"][0][i] if res.get("documents") else ""
                 meta = res["metadatas"][0][i] if res.get("metadatas") else {}
 
-                accepted = (not is_ood) and (sim_score >= SIMILARITY_THRESHOLD)
+                accepted = sim_score >= SIMILARITY_THRESHOLD
                 results.append({
                     "document": doc,
                     "metadata": meta,

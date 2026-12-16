@@ -227,3 +227,15 @@ def test_all_vouchers_compatible_stacking():
     selected_codes = [v["code"] for v in selected_vouchers]
     assert total_benefit == 45000.0
     assert set(selected_codes) == {"POT_20K", "CB_15K", "ONGKIR_10K"}
+
+
+def test_global_subsidy_cap_g1(sample_vouchers):
+    """SOP_08 Pasal 2: total manfaat per checkout dipangkas pada plafon, memilih voucher paling sedikit saat imbang."""
+    tanpa = VoucherCSPSolver(sample_vouchers, 400000)
+    _, benefit_raw, _ = tanpa.solve_backtracking()
+    dengan = VoucherCSPSolver(sample_vouchers, 400000, subsidy_cap=60000)
+    terpilih, benefit_cap, _ = dengan.solve_backtracking()
+    assert benefit_raw > 60000
+    assert benefit_cap == 60000
+    assert dengan.last_raw_benefit >= 60000
+    assert len(terpilih) <= 3

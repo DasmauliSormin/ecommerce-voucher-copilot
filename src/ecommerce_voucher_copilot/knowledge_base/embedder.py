@@ -54,7 +54,10 @@ class SentenceTransformerEmbedder:
         self.key = spec.key
         self.name = spec.hf_name
         try:
-            self._model = SentenceTransformer(spec.hf_name, device=device)
+            try:  # utamakan cache lokal: tanpa cek jaringan ke huggingface.co (lebih cepat dan tahan koneksi buruk)
+                self._model = SentenceTransformer(spec.hf_name, device=device, local_files_only=True)
+            except Exception:  # belum ada di cache (unduhan pertama) atau versi library lama
+                self._model = SentenceTransformer(spec.hf_name, device=device)
         except Exception as exc:  # jaringan, nama model salah, dsb.
             raise RuntimeError(
                 f"Gagal memuat model '{spec.hf_name}'. Periksa koneksi internet atau nama model. Detail: {exc}"

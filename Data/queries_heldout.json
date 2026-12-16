@@ -1,0 +1,122 @@
+[
+  {
+    "id": "H01",
+    "type": "Literal",
+    "query": "Berapa kali per minggu pengguna terverifikasi boleh memakai voucher gratis ongkir?",
+    "expected_source": "SOP_02_Subsidi_Gratis_Ongkir.txt"
+  },
+  {
+    "id": "H02",
+    "type": "Literal",
+    "query": "Berapa jarak maksimal pengiriman agar mendapat subsidi ongkos kirim?",
+    "expected_source": "SOP_02_Subsidi_Gratis_Ongkir.txt"
+  },
+  {
+    "id": "H03",
+    "type": "Literal",
+    "query": "Berapa persen maksimal koin boleh dipakai dari nilai transaksi baru?",
+    "expected_source": "SOP_03_Mekanisme_Cashback.txt"
+  },
+  {
+    "id": "H04",
+    "type": "Literal",
+    "query": "Berapa lama koin cashback dikreditkan setelah transaksi selesai?",
+    "expected_source": "SOP_03_Mekanisme_Cashback.txt"
+  },
+  {
+    "id": "H05",
+    "type": "Literal",
+    "query": "Metode pembayaran apa saja yang didukung platform?",
+    "expected_source": "SOP_04_Aturan_Metode_Pembayaran.txt"
+  },
+  {
+    "id": "H06",
+    "type": "Literal",
+    "query": "Siapa yang menanggung beban voucher toko?",
+    "expected_source": "SOP_05_Voucher_Toko_Penjual.txt"
+  },
+  {
+    "id": "H07",
+    "type": "Literal",
+    "query": "Apakah dana refund sudah termasuk potongan voucher?",
+    "expected_source": "SOP_06_Kebijakan_Pengembalian_Retur.txt"
+  },
+  {
+    "id": "H08",
+    "type": "Literal",
+    "query": "Apa yang dilakukan sistem jika satu nomor telepon mengklaim voucher kuota terbatas lebih dari sekali dalam sehari?",
+    "expected_source": "SOP_07_Deteksi_Kecurangan_Voucher.txt"
+  },
+  {
+    "id": "H09",
+    "type": "Literal",
+    "query": "Pengguna Setia harus menyelesaikan berapa transaksi dalam 30 hari terakhir?",
+    "expected_source": "SOP_09_Segmen_Pengguna_Voucher.txt"
+  },
+  {
+    "id": "H10",
+    "type": "Literal",
+    "query": "Mana yang diprioritaskan solver, diskon Flash Sale atau voucher toko reguler?",
+    "expected_source": "SOP_10_Prosedur_Eksklusivitas_Promo.txt"
+  },
+  {
+    "id": "H11",
+    "type": "Sinonim",
+    "query": "Apakah saya masih boleh memakai voucher platform jika bayar di tempat untuk belanjaan di atas satu juta rupiah?",
+    "expected_source": "SOP_04_Aturan_Metode_Pembayaran.txt"
+  },
+  {
+    "id": "H12",
+    "type": "Sinonim",
+    "query": "Apakah klaim voucher pasti berhasil kalau kuota harian sudah habis?",
+    "expected_source": "SOP_01_Syarat_Voucher_Platform.txt"
+  },
+  {
+    "id": "H13",
+    "type": "Sinonim",
+    "query": "Apa yang dipakai untuk menilai seberapa efisien sebuah promo?",
+    "expected_source": "SOP_12_Evaluasi_Kinerja_Promo.txt"
+  },
+  {
+    "id": "H14",
+    "type": "OOD_1",
+    "query": "Bagaimana cara mengurus paspor baru?",
+    "expected_source": "NONE"
+  },
+  {
+    "id": "H15",
+    "type": "OOD_1",
+    "query": "Siapa presiden pertama Indonesia?",
+    "expected_source": "NONE"
+  },
+  {
+    "id": "H16",
+    "type": "OOD_1",
+    "query": "Berikan resep nasi goreng seafood.",
+    "expected_source": "NONE"
+  },
+  {
+    "id": "H17",
+    "type": "OOD_1",
+    "query": "Berapa kurs dolar terhadap rupiah hari ini?",
+    "expected_source": "NONE"
+  },
+  {
+    "id": "H18",
+    "type": "OOD_2",
+    "query": "Apakah voucher bisa dipakai untuk membeli tiket pesawat?",
+    "expected_source": "NONE"
+  },
+  {
+    "id": "H19",
+    "type": "OOD_2",
+    "query": "Berapa tarif ongkos kirim ke Papua?",
+    "expected_source": "NONE"
+  },
+  {
+    "id": "H20",
+    "type": "OOD_2",
+    "query": "Bagaimana cara menjadi penjual di marketplace lain?",
+    "expected_source": "NONE"
+  }
+]
