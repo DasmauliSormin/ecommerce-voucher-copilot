@@ -5,10 +5,16 @@ from typing import Dict, List, Tuple
 
 class VoucherCSPSolver:
 
-    def __init__(self, vouchers_data: List[Dict], total_belanja: float):
-        """Inisialisasi variabel keputusan, domain, dan batasan CSP."""
+    def __init__(self, vouchers_data: List[Dict], total_belanja: float, subsidy_cap: float = None):
+        """Inisialisasi variabel keputusan, domain, dan batasan CSP.
+
+        subsidy_cap: plafon subsidi global per checkout (Constraint G1, SOP_08 Pasal 2).
+        Jika diisi, total manfaat dipangkas (capping) pada nilai tersebut. None = tanpa plafon.
+        """
         self.vouchers = vouchers_data
         self.total_belanja = total_belanja
+        self.subsidy_cap = subsidy_cap
+        self.last_raw_benefit = 0.0  # total manfaat terpilih SEBELUM plafon
         self.num_vouchers = len(vouchers_data)
 
         # Variabel pelacak performa
@@ -66,14 +72,21 @@ class VoucherCSPSolver:
 
             # Base Case: Seluruh voucher telah diputuskan (Goal State)
             if index == self.num_vouchers:
-                current_benefit = sum(
+                raw_benefit = sum(
                     self.calculate_single_benefit(self.vouchers[i])
                     for i, val in current_assignment.items()
                     if val == 1
                 )
-                if current_benefit > best_benefit:
+                current_benefit = (
+                    min(raw_benefit, float(self.subsidy_cap)) if self.subsidy_cap is not None else raw_benefit
+                )
+                n_chosen = sum(1 for v in current_assignment.values() if v == 1)
+                n_best = sum(1 for v in best_assignment.values() if v == 1)
+                # Lebih hemat menang; jika imbang (mis. sama-sama kena plafon), pilih voucher lebih sedikit.
+                if current_benefit > best_benefit or (current_benefit == best_benefit and n_chosen < n_best):
                     best_benefit = current_benefit
                     best_assignment = current_assignment.copy()
+                    self.last_raw_benefit = raw_benefit
                 return
 
             # Opsi 1: Coba AMBIL Voucher (Assignment = 1)

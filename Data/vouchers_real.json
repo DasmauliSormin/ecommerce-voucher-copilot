@@ -57,6 +57,7 @@
     "discount_value": 15,
     "min_purchase": 100000,
     "max_discount": 30000,
+    "payment_method": "GOPAY",
     "mutually_exclusive_with": []
   }
 ]
