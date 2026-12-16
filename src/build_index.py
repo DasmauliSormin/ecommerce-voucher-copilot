@@ -43,7 +43,10 @@ def main():
   client = get_client(getattr(config, "CHROMA_DIR", None))
   col = get_collection(client, getattr(config, "COLLECTION_NAME", "vouchers"))
 
-  report = index_corpus(docs, embedder, size=200, overlap=20, collection=col)
+  size = getattr(config, "CHUNK_SIZE_WORDS", 200)
+  overlap = getattr(config, "CHUNK_OVERLAP_WORDS", 20)
+  print(f"[+] Model: {embedder_key} | chunk: {size} kata, overlap {overlap} kata")
+  report = index_corpus(docs, embedder, size=size, overlap=overlap, collection=col)
   print("[+] Ingestion Selesai!")
   print(f"    - Total Dokumen: {report.n_docs}")
   print(f"    - Total Chunk: {report.n_chunks}")

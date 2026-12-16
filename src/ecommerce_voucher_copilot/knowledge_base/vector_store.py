@@ -232,7 +232,15 @@ def index_corpus(
                 or doc.get("raw_text")
                 or ""
             )
-            source_file = doc.get("source_file") or doc.get("file_sumber") or ""
+            # loader.py mengembalikan kunci "filename"/"filepath", bukan "doc_id".
+            source_file = (
+                doc.get("source_file")
+                or doc.get("file_sumber")
+                or doc.get("filename")
+                or ""
+            )
+            if not doc_id and source_file:
+                doc_id = Path(source_file).stem  # mis. SOP_01_Syarat_Voucher_Platform
             meta_dict = dict(doc.get("meta") or doc.get("metadata") or {})
         else:
             doc_id = getattr(doc, "doc_id", getattr(doc, "id", ""))
