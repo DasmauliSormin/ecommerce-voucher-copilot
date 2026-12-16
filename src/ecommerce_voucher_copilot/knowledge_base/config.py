@@ -18,6 +18,14 @@ MODELS = {
         passage_prefix="",
         query_prefix="",
     ),
+    # Dipilih berdasarkan reports/compare_models.json (40 kueri): jauh lebih akurat pada teks Indonesia.
+    "pml12": ModelSpec(
+        key="pml12",
+        hf_name="sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2",
+        dimension=384,
+        passage_prefix="",
+        query_prefix="",
+    ),
     "hashing": ModelSpec(
         key="hashing",
         hf_name="hashing-test-embedder",
@@ -28,7 +36,15 @@ MODELS = {
 }
 
 EMBED_BATCH_SIZE = 32
-SIMILARITY_THRESHOLD = 0.60
+# Konfigurasi terpilih (hasil src/compare_models.py + src/eval_retrieval.py)
+DEFAULT_MODEL_KEY = "pml12"
+COLLECTION_NAME = "vouchers"
+CHUNK_SIZE_WORDS = 50
+CHUNK_OVERLAP_WORDS = 8
+SIMILARITY_THRESHOLD = 0.55  # keyakinan TINGGI: konteks boleh dijadikan dasar jawaban
+EXPAND_PARENT_DOCUMENT = True  # sertakan potongan lain dari dokumen teratas sebagai konteks pendukung
+RETRIEVAL_MODE = "hybrid"  # "dense" atau "hybrid"; lihat reports/eval_dense.json dan eval_hybrid.json
+SIMILARITY_FLOOR = 0.40  # batas bawah: di bawah ini ditolak; antara 0,40-0,55 = keyakinan RENDAH
 TOP_K = 3
 USE_CONTEXT_HEADER = True
 
