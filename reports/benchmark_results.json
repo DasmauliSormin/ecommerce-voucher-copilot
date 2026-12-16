@@ -1,47 +1,362 @@
 [
   {
-    "id": "Q1",
+    "id": "Q01",
     "type": "Literal",
     "query": "Berapa batas maksimum diskon voucher platform reguler?",
-    "similarity_score": 0.4546494483947754,
+    "similarity_score": 0.6793345212936401,
     "is_accepted": true,
     "status": "PASSED",
-    "matched_source": "DOC_UNKNOWN"
+    "matched_source": "SOP_01_Syarat_Voucher_Platform.txt"
   },
   {
-    "id": "Q2",
+    "id": "Q02",
+    "type": "Literal",
+    "query": "Berapa maksimal subsidi ongkos kirim untuk pengiriman antar-pulau?",
+    "similarity_score": 0.8244513869285583,
+    "is_accepted": true,
+    "status": "PASSED",
+    "matched_source": "SOP_02_Subsidi_Gratis_Ongkir.txt"
+  },
+  {
+    "id": "Q03",
+    "type": "Literal",
+    "query": "Berapa masa berlaku Koin Platform sejak diterima?",
+    "similarity_score": 0.5738300681114197,
+    "is_accepted": true,
+    "status": "PASSED",
+    "matched_source": "SOP_03_Mekanisme_Cashback.txt"
+  },
+  {
+    "id": "Q04",
+    "type": "Literal",
+    "query": "Berapa batas nilai transaksi COD agar voucher platform masih boleh dipakai?",
+    "similarity_score": 0.7183173894882202,
+    "is_accepted": true,
+    "status": "PASSED",
+    "matched_source": "SOP_04_Aturan_Metode_Pembayaran.txt"
+  },
+  {
+    "id": "Q05",
+    "type": "Literal",
+    "query": "Voucher toko dihitung lebih dulu atau voucher platform?",
+    "similarity_score": 0.7139558792114258,
+    "is_accepted": true,
+    "status": "PASSED",
+    "matched_source": "SOP_05_Voucher_Toko_Penjual.txt"
+  },
+  {
+    "id": "Q06",
+    "type": "Literal",
+    "query": "Apakah voucher yang sudah terpakai pada pesanan yang dibatalkan pembeli dapat diaktifkan ulang?",
+    "similarity_score": 0.7139506340026855,
+    "is_accepted": true,
+    "status": "PASSED",
+    "matched_source": "SOP_06_Kebijakan_Pengembalian_Retur.txt"
+  },
+  {
+    "id": "Q07",
+    "type": "Literal",
+    "query": "Berapa hari akun masuk blacklist jika terindikasi menyalahgunakan voucher?",
+    "similarity_score": 0.5866712331771851,
+    "is_accepted": true,
+    "status": "PASSED",
+    "matched_source": "SOP_02_Subsidi_Gratis_Ongkir.txt"
+  },
+  {
+    "id": "Q08",
+    "type": "Literal",
+    "query": "Berapa batas maksimum total benefit voucher platform per transaksi?",
+    "similarity_score": 0.7409055233001709,
+    "is_accepted": true,
+    "status": "PASSED",
+    "matched_source": "SOP_08_Ketentuan_Subsidi_Platform.txt"
+  },
+  {
+    "id": "Q09",
+    "type": "Literal",
+    "query": "Siapa yang termasuk Pengguna Baru menurut klasifikasi segmen pengguna?",
+    "similarity_score": 0.6070901155471802,
+    "is_accepted": true,
+    "status": "PASSED",
+    "matched_source": "SOP_09_Segmen_Pengguna_Voucher.txt"
+  },
+  {
+    "id": "Q10",
+    "type": "Literal",
+    "query": "Apakah produk Flash Sale dapat digabungkan dengan Voucher Toko potongan nominal?",
+    "similarity_score": 0.7749713659286499,
+    "is_accepted": true,
+    "status": "PASSED",
+    "matched_source": "SOP_10_Prosedur_Eksklusivitas_Promo.txt"
+  },
+  {
+    "id": "Q11",
+    "type": "Literal",
+    "query": "Apa fungsi modul explain() ketika checkout promo gagal?",
+    "similarity_score": 0.5869538187980652,
+    "is_accepted": true,
+    "status": "PASSED",
+    "matched_source": "SOP_11_Penanganan_Kendala_Transaksi.txt"
+  },
+  {
+    "id": "Q12",
+    "type": "Literal",
+    "query": "Berapa batas waktu mesin rekomendasi voucher harus mengembalikan hasil?",
+    "similarity_score": 0.6942156553268433,
+    "is_accepted": true,
+    "status": "PASSED",
+    "matched_source": "SOP_12_Evaluasi_Kinerja_Promo.txt"
+  },
+  {
+    "id": "Q13",
     "type": "Sinonim",
     "query": "Apakah bisa gratis ongkir kalau kirim ke luar pulau?",
-    "similarity_score": 0.42154985666275024,
-    "is_accepted": true,
-    "status": "PASSED",
-    "matched_source": "DOC_UNKNOWN"
+    "similarity_score": 0.4201863408088684,
+    "is_accepted": false,
+    "status": "FAILED",
+    "matched_source": "SOP_02_Subsidi_Gratis_Ongkir.txt"
   },
   {
-    "id": "Q3",
+    "id": "Q14",
+    "type": "Sinonim",
+    "query": "Kapan jatah gratis ongkir saya diperbarui lagi?",
+    "similarity_score": 0.415881872177124,
+    "is_accepted": false,
+    "status": "FAILED",
+    "matched_source": "SOP_02_Subsidi_Gratis_Ongkir.txt"
+  },
+  {
+    "id": "Q15",
+    "type": "Sinonim",
+    "query": "Kalau saya ganti dompet digital saat konfirmasi akhir, bagaimana nasib promo GoPay saya?",
+    "similarity_score": 0.5670136213302612,
+    "is_accepted": true,
+    "status": "PASSED",
+    "matched_source": "SOP_04_Aturan_Metode_Pembayaran.txt"
+  },
+  {
+    "id": "Q16",
+    "type": "Sinonim",
+    "query": "Bisakah koin cashback saya ditarik menjadi uang tunai?",
+    "similarity_score": 0.7955236434936523,
+    "is_accepted": true,
+    "status": "PASSED",
+    "matched_source": "SOP_03_Mekanisme_Cashback.txt"
+  },
+  {
+    "id": "Q17",
+    "type": "Sinonim",
+    "query": "Kalau potongan dari toko membuat total keranjang di bawah syarat voucher platform, apa yang terjadi?",
+    "similarity_score": 0.7117012739181519,
+    "is_accepted": true,
+    "status": "PASSED",
+    "matched_source": "SOP_05_Voucher_Toko_Penjual.txt"
+  },
+  {
+    "id": "Q18",
+    "type": "Sinonim",
+    "query": "Bagaimana sistem menjelaskan kepada pengguna alasan sebuah voucher tidak bisa dipasang?",
+    "similarity_score": 0.7553730010986328,
+    "is_accepted": true,
+    "status": "PASSED",
+    "matched_source": "SOP_11_Penanganan_Kendala_Transaksi.txt"
+  },
+  {
+    "id": "Q19",
+    "type": "Sinonim",
+    "query": "Apakah saya yang sudah sering belanja boleh memakai promo khusus pendatang baru?",
+    "similarity_score": 0.3906407356262207,
+    "is_accepted": false,
+    "status": "FAILED",
+    "matched_source": "SOP_12_Evaluasi_Kinerja_Promo.txt"
+  },
+  {
+    "id": "Q20",
+    "type": "Sinonim",
+    "query": "Gabungan diskon dari semua voucher dibatasi berapa dalam satu kali bayar?",
+    "similarity_score": 0.6794236302375793,
+    "is_accepted": true,
+    "status": "PASSED",
+    "matched_source": "SOP_08_Ketentuan_Subsidi_Platform.txt"
+  },
+  {
+    "id": "Q21",
+    "type": "Sinonim",
+    "query": "Memakai banyak akun atau bot untuk klaim voucher akan dikenai sanksi apa?",
+    "similarity_score": 0.7143502235412598,
+    "is_accepted": true,
+    "status": "PASSED",
+    "matched_source": "SOP_07_Deteksi_Kecurangan_Voucher.txt"
+  },
+  {
+    "id": "Q22",
+    "type": "Sinonim",
+    "query": "Jika pesanan batal karena penjual tidak mengirim barang, apakah voucher saya hangus?",
+    "similarity_score": 0.6452744007110596,
+    "is_accepted": true,
+    "status": "PASSED",
+    "matched_source": "SOP_06_Kebijakan_Pengembalian_Retur.txt"
+  },
+  {
+    "id": "Q23",
     "type": "Ambigu",
     "query": "Aturan penggunaan koin cashback",
-    "similarity_score": 0.48564839363098145,
+    "similarity_score": 0.8463543057441711,
     "is_accepted": true,
     "status": "PASSED",
-    "matched_source": "DOC_UNKNOWN"
+    "matched_source": "SOP_03_Mekanisme_Cashback.txt"
   },
   {
-    "id": "Q4",
+    "id": "Q24",
+    "type": "Ambigu",
+    "query": "Syarat voucher ongkir",
+    "similarity_score": 0.6612697839736938,
+    "is_accepted": true,
+    "status": "PASSED",
+    "matched_source": "SOP_04_Aturan_Metode_Pembayaran.txt"
+  },
+  {
+    "id": "Q25",
+    "type": "Ambigu",
+    "query": "Voucher untuk pembayaran COD",
+    "similarity_score": 0.6479167342185974,
+    "is_accepted": true,
+    "status": "PASSED",
+    "matched_source": "SOP_04_Aturan_Metode_Pembayaran.txt"
+  },
+  {
+    "id": "Q26",
+    "type": "Ambigu",
+    "query": "Voucher toko dan flash sale",
+    "similarity_score": 0.789082944393158,
+    "is_accepted": true,
+    "status": "PASSED",
+    "matched_source": "SOP_10_Prosedur_Eksklusivitas_Promo.txt"
+  },
+  {
+    "id": "Q27",
+    "type": "Ambigu",
+    "query": "Refund pesanan yang memakai voucher",
+    "similarity_score": 0.673000156879425,
+    "is_accepted": true,
+    "status": "PASSED",
+    "matched_source": "SOP_05_Voucher_Toko_Penjual.txt"
+  },
+  {
+    "id": "Q28",
+    "type": "Ambigu",
+    "query": "Akun diblokir dari promo",
+    "similarity_score": 0.5310645699501038,
+    "is_accepted": false,
+    "status": "FAILED",
+    "matched_source": "SOP_07_Deteksi_Kecurangan_Voucher.txt"
+  },
+  {
+    "id": "Q29",
+    "type": "Ambigu",
+    "query": "Welcome deal 50 persen",
+    "similarity_score": 0.3503546714782715,
+    "is_accepted": false,
+    "status": "FAILED",
+    "matched_source": "SOP_09_Segmen_Pengguna_Voucher.txt"
+  },
+  {
+    "id": "Q30",
+    "type": "Ambigu",
+    "query": "Kecepatan respon solver rekomendasi",
+    "similarity_score": 0.5990545153617859,
+    "is_accepted": true,
+    "status": "PASSED",
+    "matched_source": "SOP_12_Evaluasi_Kinerja_Promo.txt"
+  },
+  {
+    "id": "Q31",
     "type": "OOD_1",
     "query": "Bagaimana cara memasak rendang daging sapi?",
-    "similarity_score": 0.39023786783218384,
-    "is_accepted": true,
-    "status": "FAILED",
-    "matched_source": "DOC_UNKNOWN"
+    "similarity_score": 0.09481799602508545,
+    "is_accepted": false,
+    "status": "PASSED",
+    "matched_source": "SOP_05_Voucher_Toko_Penjual.txt"
   },
   {
-    "id": "Q5",
-    "type": "OOD_2",
+    "id": "Q32",
+    "type": "OOD_1",
     "query": "Berapa harga saham Apple hari ini di bursa?",
-    "similarity_score": 0.3983604311943054,
-    "is_accepted": true,
-    "status": "FAILED",
-    "matched_source": "DOC_UNKNOWN"
+    "similarity_score": 0.28748220205307007,
+    "is_accepted": false,
+    "status": "PASSED",
+    "matched_source": "SOP_03_Mekanisme_Cashback.txt"
+  },
+  {
+    "id": "Q33",
+    "type": "OOD_1",
+    "query": "Siapa juara Liga Champions musim lalu?",
+    "similarity_score": 0.16671574115753174,
+    "is_accepted": false,
+    "status": "PASSED",
+    "matched_source": "SOP_09_Segmen_Pengguna_Voucher.txt"
+  },
+  {
+    "id": "Q34",
+    "type": "OOD_1",
+    "query": "Bagaimana cara mengganti ban sepeda motor?",
+    "similarity_score": 0.22293329238891602,
+    "is_accepted": false,
+    "status": "PASSED",
+    "matched_source": "SOP_03_Mekanisme_Cashback.txt"
+  },
+  {
+    "id": "Q35",
+    "type": "OOD_1",
+    "query": "Apa ibu kota negara Australia?",
+    "similarity_score": 0.12003523111343384,
+    "is_accepted": false,
+    "status": "PASSED",
+    "matched_source": "SOP_02_Subsidi_Gratis_Ongkir.txt"
+  },
+  {
+    "id": "Q36",
+    "type": "OOD_1",
+    "query": "Jelaskan proses fotosintesis pada tumbuhan.",
+    "similarity_score": 0.13214349746704102,
+    "is_accepted": false,
+    "status": "PASSED",
+    "matched_source": "SOP_03_Mekanisme_Cashback.txt"
+  },
+  {
+    "id": "Q37",
+    "type": "OOD_1",
+    "query": "Bagaimana cara membuat akun Instagram?",
+    "similarity_score": 0.23348671197891235,
+    "is_accepted": false,
+    "status": "PASSED",
+    "matched_source": "SOP_07_Deteksi_Kecurangan_Voucher.txt"
+  },
+  {
+    "id": "Q38",
+    "type": "OOD_2",
+    "query": "Rekomendasikan laptop gaming terbaik tahun ini.",
+    "similarity_score": 0.2051982283592224,
+    "is_accepted": false,
+    "status": "PASSED",
+    "matched_source": "SOP_04_Aturan_Metode_Pembayaran.txt"
+  },
+  {
+    "id": "Q39",
+    "type": "OOD_2",
+    "query": "Berapa ongkos kirim reguler dari Jakarta ke Medan?",
+    "similarity_score": 0.5407537221908569,
+    "is_accepted": false,
+    "status": "PASSED",
+    "matched_source": "SOP_02_Subsidi_Gratis_Ongkir.txt"
+  },
+  {
+    "id": "Q40",
+    "type": "OOD_2",
+    "query": "Apakah voucher dapat dipakai untuk membeli emas batangan?",
+    "similarity_score": 0.48428916931152344,
+    "is_accepted": false,
+    "status": "PASSED",
+    "matched_source": "SOP_04_Aturan_Metode_Pembayaran.txt"
   }
 ]
