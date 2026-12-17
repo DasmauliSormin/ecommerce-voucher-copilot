@@ -169,7 +169,7 @@ footer {display:none !important}
 .warn {color:#991b1b;font-size:13px}
 .statusbar {padding:6px 12px;font-size:13px;background:#fff;border:1px solid var(--line);border-radius:999px;
   display:flex;flex-wrap:wrap;gap:6px;align-items:center;width:fit-content;max-width:100%;border-radius:16px;box-sizing:border-box}
-.statusbar .badge {max-width:100%;overflow-wrap:anywhere;white-space:normal;word-break:break-word}
+.statusbar .badge {font-size:11px;letter-spacing:-.1px;max-width:100%;overflow-wrap:anywhere;white-space:normal;word-break:break-word}
 .empty {text-align:center;color:var(--mute);padding:34px 12px;border:2px dashed var(--line);border-radius:14px;margin-top:10px}
 .empty b {color:var(--ink)}
 table.tools {width:100%;table-layout:fixed;font-size:13px;border-collapse:collapse}
@@ -263,15 +263,15 @@ body, .gradio-container, .gradio-container button, .gradio-container input, .gra
 @keyframes vwrise {from {opacity:0;transform:translateY(6px)} to {opacity:1;transform:none}}
 
 /* ===== Tata letak v2: sidebar kiri, sambutan tengah, sidebar kanan transparansi ===== */
-body, .gradio-container {background:
+html, body, gradio-app, .gradio-container {background:
   radial-gradient(900px 520px at 8% -6%, #fce7f3 0%, transparent 60%),
   radial-gradient(800px 500px at 55% -10%, #ede9fe 0%, transparent 62%),
   radial-gradient(1000px 600px at 70% 112%, #ccfbf1 0%, transparent 60%),
   radial-gradient(700px 420px at 0% 100%, #e0f2fe 0%, transparent 60%), #fbfdff !important;
   background-attachment: fixed !important}
-.gradio-container {max-width:none !important}
-.gradio-container .main.app, .gradio-container .app, .gradio-container main.fillable {max-width:1560px !important;padding-left:16px !important;padding-right:16px !important}
-#mainrow {max-width:1480px;margin:0 auto;gap:22px;align-items:flex-start;padding:10px 18px}
+.gradio-container {max-width:none !important;width:100% !important;margin:0 !important}
+.gradio-container .main.app, .gradio-container .app, .gradio-container main.fillable {max-width:none !important;width:100% !important;padding-left:20px !important;padding-right:20px !important}
+#mainrow {max-width:2000px;width:100%;margin:0 auto;gap:22px;align-items:flex-start;padding:10px 18px}
 #sb-left {background:rgba(255,255,255,.72) !important;backdrop-filter:blur(14px);border:1px solid rgba(226,232,240,.9) !important;border-radius:22px !important;padding:16px 14px !important;box-shadow:0 18px 40px -28px rgba(15,23,42,.4) !important}
 #center {width:100%;min-width:0;padding-top:8px}
 #side {background:rgba(255,255,255,.7) !important;border:1px solid rgba(226,232,240,.95) !important;border-radius:22px !important;padding:12px 16px 16px !important;box-shadow:0 18px 40px -28px rgba(15,23,42,.4) !important;align-self:flex-start}
@@ -372,6 +372,11 @@ body, .gradio-container {background:
 .sbar {flex:1;min-width:60px;max-width:120px;height:6px;border-radius:99px;background:#e2e8f0;overflow:hidden}
 .sbar i {display:block;height:100%;background:linear-gradient(90deg,#14b8a6,#0d9488);border-radius:99px}
 .snum {font-size:12px;color:#334155;font-variant-numeric:tabular-nums}
+
+table.tools th {font-size:11px;letter-spacing:.04em;text-transform:uppercase;white-space:nowrap}
+table.tools td .badge {white-space:normal;overflow-wrap:anywhere;word-break:break-word;font-size:11px;line-height:1.3;max-width:100%}
+table.tools td {vertical-align:top;overflow-wrap:anywhere}
+table.tools td b {font-size:12px}
 @media (max-width: 768px) {
   #chatbot {height:auto !important;min-height:60vh !important}
   #chatbot .bubble-wrap, #chatbot .placeholder-content {height:auto !important;overflow:visible !important}
@@ -414,7 +419,7 @@ def render_tools(info: List[Dict[str, str]], stats: Dict[str, Dict[str, Any]], c
             badge = f'<span class="badge {cls}">{_esc(label)}</span>'
             extra = f'{s["calls"]}× · {s["ms"]:.0f} ms' if s["state"] != "running" else f'{s["calls"]}×'
         rows.append(f"<tr><td><b>{_esc(t['name'])}</b><br><span style='color:#6b7280'>{_esc(t['description'])}</span></td><td>{badge}</td><td>{extra}</td></tr>")
-    table = "<table class='tools'><colgroup><col style='width:52%'><col style='width:27%'><col style='width:21%'></colgroup><tr><th>Alat</th><th>Status</th><th>Panggilan</th></tr>" + "".join(rows) + "</table>" if rows else ""
+    table = "<table class='tools'><colgroup><col style='width:42%'><col style='width:32%'><col style='width:26%'></colgroup><tr><th>Alat</th><th>Status</th><th>Dipanggil</th></tr>" + "".join(rows) + "</table>" if rows else ""
     return f"<div>{head}</div>{table}<div class='warn'>{_esc(note)}</div>" if note else f"<div>{head}</div>{table}"
 
 
