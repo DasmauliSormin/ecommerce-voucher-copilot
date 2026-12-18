@@ -377,6 +377,48 @@ table.tools th {font-size:11px;letter-spacing:.04em;text-transform:uppercase;whi
 table.tools td .badge {white-space:normal;overflow-wrap:anywhere;word-break:break-word;font-size:11px;line-height:1.3;max-width:100%}
 table.tools td {vertical-align:top;overflow-wrap:anywhere}
 table.tools td b {font-size:12px}
+
+/* ===== Tema v3: sidebar gelap berwarna merek + aksen warna ===== */
+#sb-left {background:linear-gradient(170deg,#0b3b3a 0%,#0f4f4c 48%,#14625e 100%) !important;border:1px solid rgba(255,255,255,.08) !important;
+  box-shadow:0 28px 60px -30px rgba(6,60,58,.85), inset 0 1px 0 rgba(255,255,255,.12) !important;position:relative;overflow:hidden}
+#sb-left::before {content:"";position:absolute;right:-70px;top:-70px;width:200px;height:200px;border-radius:50%;
+  background:radial-gradient(circle,rgba(94,234,212,.28),transparent 68%);pointer-events:none}
+#sb-left::after {content:"";position:absolute;left:-60px;bottom:-80px;width:220px;height:220px;border-radius:50%;
+  background:radial-gradient(circle,rgba(251,191,36,.16),transparent 66%);pointer-events:none}
+#sb-left > * {position:relative;z-index:1}
+#sb-left .sb-name {color:#fff} #sb-left .sb-name b {color:#5eead4}
+#sb-left .sb-sub {color:#99d5cf}
+#sb-left .sb-logo {box-shadow:0 10px 22px -8px rgba(0,0,0,.55)}
+#sb-left .sb-label {color:#7fc4bd}
+#sb-left .sb-list, #sb-left .sb-list li, #sb-left .sb-list span {color:#d5f3ef !important}
+#sb-left .sb-list .ic {background:#5eead4 !important}
+#sb-left .sb-list li:hover {background:rgba(255,255,255,.07)}
+#sb-left .sb-list .ic {color:#5eead4}
+#sb-left .sb-foot {background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.14)}
+#sb-left .sb-foot b {color:#fff} #sb-left .sb-foot small {color:#a7d9d3}
+#sb-left #btn-new {background:linear-gradient(135deg,#2dd4bf,#14b8a6) !important;color:#053b38 !important;font-weight:700 !important;
+  box-shadow:0 12px 24px -12px rgba(45,212,191,.9) !important}
+#sb-left #btn-new:hover {filter:brightness(1.07);transform:translateY(-1px)}
+#sb-left .statusbar {background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.16);color:#d5f3ef}
+#sb-left .statusbar .ic {color:#5eead4}
+#sb-left .statusbar .b-ok {background:rgba(45,212,191,.2);color:#99f6e4}
+#sb-left .statusbar .b-err {background:rgba(248,113,113,.2);color:#fecaca}
+#sb-left .statusbar .b-run {background:rgba(251,191,36,.2);color:#fde68a}
+#sb-left .statusbar .b-idle {background:rgba(255,255,255,.1);color:#cfe9e6}
+#sb-left .statusbar span[style] {color:#a7d9d3 !important}
+.welcome h2 {background:linear-gradient(100deg,#0f172a 0%,#0f766e 55%,#0891b2 100%);-webkit-background-clip:text;background-clip:text;color:transparent !important}
+#chatbot .message.user {background:linear-gradient(135deg,#0f766e,#0891b2) !important}
+#btn-send {background:linear-gradient(135deg,#0f172a,#134e4a) !important}
+.tl-ok .tl-dot {background:linear-gradient(135deg,#2dd4bf,#0891b2)}
+
+/* ===== Tinggi mengikuti layar: tidak ada ruang kosong di bawah ===== */
+#mainrow {align-items:stretch !important;min-height:calc(100vh - 78px)}
+#sb-left {display:flex !important;flex-direction:column}
+#sb-foot-wrap {margin-top:auto !important}
+#sb-left .sb-foot {margin-top:14px}
+#side {align-self:stretch !important}
+#center {display:flex !important;flex-direction:column;justify-content:flex-end}
+#chatbot {height:calc(100vh - 270px) !important;min-height:420px}
 @media (max-width: 768px) {
   #chatbot {height:auto !important;min-height:60vh !important}
   #chatbot .bubble-wrap, #chatbot .placeholder-content {height:auto !important;overflow:visible !important}
@@ -713,8 +755,11 @@ def build_app(engine: VoucherWiseEngine) -> gr.Blocks:
                     f'<li>{_ic("tag")}<span>Mencari kombinasi voucher paling hemat dengan solver CSP</span></li>'
                     f'<li>{_ic("filecheck")}<span>Menjawab dari SOP resmi, lengkap dengan sitasi</span></li>'
                     f'<li>{_ic("search")}<span>Menampilkan jejak penalaran dan alat yang dipakai</span></li></ul>'
+                )
+                gr.HTML(
                     '<div class="sb-foot"><div class="sb-avatar">K16</div><div><b>Kelompok 16</b>'
-                    '<small>Institut Teknologi Del · Kecerdasan Buatan</small></div></div>'
+                    '<small>Institut Teknologi Del · Kecerdasan Buatan</small></div></div>',
+                    elem_id="sb-foot-wrap",
                 )
             with gr.Column(scale=3, min_width=420, elem_id="center"):
                 chatbot = gr.Chatbot(
