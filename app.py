@@ -419,6 +419,56 @@ table.tools td b {font-size:12px}
 #side {align-self:stretch !important}
 #center {display:flex !important;flex-direction:column;justify-content:flex-end}
 #chatbot {height:calc(100vh - 270px) !important;min-height:420px}
+
+/* ===== Panel Transparansi AI: tertutup sampai tombol diklik ===== */
+#side {display:none !important}
+#mainrow.side-open #side {display:flex !important}
+#btn-trans {position:relative;width:100% !important;height:42px;border-radius:12px !important;margin-top:8px;padding:0 14px 0 38px !important;
+  font-weight:600 !important;font-size:14px !important;text-align:left;justify-content:flex-start;
+  background:rgba(255,255,255,.08) !important;color:#d5f3ef !important;border:1px solid rgba(255,255,255,.22) !important;cursor:pointer}
+#btn-trans::before {content:"";position:absolute;left:15px;top:50%;width:10px;height:10px;margin-top:-5px;border-radius:50%;background:rgba(255,255,255,.35);transition:.2s}
+#btn-trans.on {background:rgba(94,234,212,.18) !important;color:#fff !important;border-color:#5eead4 !important}
+#btn-trans.on::before {background:#5eead4;box-shadow:0 0 0 3px rgba(94,234,212,.3)}
+#btn-trans:hover {background:rgba(255,255,255,.16) !important}
+
+/* ===== Tema v4: warna tenang, datar, tanpa efek neon/pelangi ===== */
+html, body, gradio-app, .gradio-container {background:#f4f6f5 !important;background-image:none !important}
+#sb-left {background:#12403c !important;border:1px solid #0d3532 !important;box-shadow:0 10px 30px -18px rgba(15,23,42,.45) !important}
+#sb-left::before, #sb-left::after {display:none !important}
+#sb-left .sb-name b {color:#9ad9cf}
+#sb-left #btn-new {background:#eaf3f1 !important;color:#12403c !important;box-shadow:none !important}
+#sb-left #btn-new:hover {background:#fff !important;filter:none;transform:none}
+#sb-left .statusbar, #sb-left .sb-foot {background:rgba(255,255,255,.06);border-color:rgba(255,255,255,.14)}
+#sb-left .statusbar .b-ok {background:rgba(154,217,207,.18);color:#bfe9e2}
+#sb-left .sb-list .ic {background:#9ad9cf !important}
+.welcome h2 {background:none !important;-webkit-background-clip:initial;background-clip:initial;color:#0f172a !important}
+.welcome-logo {box-shadow:0 6px 16px -10px rgba(15,23,42,.5) !important}
+#chatbot .message.user {background:#12403c !important}
+#chatbot .message.bot {box-shadow:none !important}
+#center > #inputbar {background:#fff !important;border:1px solid #cfd8d6 !important;box-shadow:0 2px 10px -6px rgba(15,23,42,.25) !important}
+#center > #inputbar:focus-within {border-color:#12403c !important;box-shadow:0 0 0 3px rgba(18,64,60,.12) !important}
+#btn-send {background:#12403c !important;box-shadow:none !important}
+#btn-send:hover {background:#0d3532 !important}
+#chatbot .examples .example {background:#fff !important;border:1px solid #dde3e1 !important;box-shadow:0 1px 3px rgba(15,23,42,.05) !important}
+#chatbot .examples .example:hover {border-color:#12403c !important;box-shadow:0 6px 16px -10px rgba(15,23,42,.35) !important;transform:translateY(-1px)}
+#side {background:#fff !important;border:1px solid #dde3e1 !important;box-shadow:0 10px 30px -22px rgba(15,23,42,.35) !important}
+.tl-ok .tl-dot {background:#12403c !important}
+.rel-i.ok {border-top-color:#12403c}
+.sumcard {background:#f7faf9 !important;border-color:#cfe0dc !important}
+.sum-grid .pay {background:#12403c !important}
+.src-card.used {background:#f4f9f8;border-color:#bcd6d1}
+.sbar i {background:#12403c !important}
+.tabs button.selected, button[role="tab"][aria-selected="true"] {color:#12403c !important;border-color:#12403c !important}
+
+/* ===== Sidebar penuh: menempel ke tepi kiri, atas, dan bawah layar ===== */
+.gradio-container .main.app, .gradio-container .app, .gradio-container main.fillable {padding:0 !important}
+#mainrow {max-width:none !important;width:100% !important;margin:0 !important;padding:0 !important;gap:0 !important;min-height:100vh !important;align-items:stretch !important}
+#sb-left {flex:0 0 280px !important;width:280px !important;min-width:280px !important;max-width:280px !important;
+  border-radius:0 !important;border:none !important;border-right:1px solid #0d3532 !important;box-shadow:none !important;
+  min-height:100vh !important;padding:22px 18px !important}
+#center {padding:20px 28px 16px !important;min-width:0}
+#side {margin:20px 20px 20px 0 !important;align-self:stretch !important;max-height:calc(100vh - 40px);overflow:auto}
+#chatbot {height:calc(100vh - 250px) !important;min-height:420px}
 @media (max-width: 768px) {
   #chatbot {height:auto !important;min-height:60vh !important}
   #chatbot .bubble-wrap, #chatbot .placeholder-content {height:auto !important;overflow:visible !important}
@@ -748,6 +798,7 @@ def build_app(engine: VoucherWiseEngine) -> gr.Blocks:
                     '<div><div class="sb-name">Voucher<b>Wise</b></div><div class="sb-sub">AI Copilot BelanjaHemat</div></div></div>'
                 )
                 clear = gr.Button("Percakapan baru", elem_id="btn-new")
+                btn_trans = gr.Button("Transparansi AI", elem_id="btn-trans")
                 gr.HTML('<div class="sb-label">Status sistem</div>')
                 statusbar = gr.HTML(f'<div class="statusbar">{_ic("wrench")} <span class="badge b-idle">Menghubungkan ke server alat…</span></div>')
                 gr.HTML(
@@ -801,6 +852,11 @@ def build_app(engine: VoucherWiseEngine) -> gr.Blocks:
         clear.click(lambda: ([], "", [], render_sources([], None), render_tools(engine.tools_info, {}, engine.session is not None),
                              render_bar({}, engine.session is not None)),
                     outputs=[chatbot, msg, turns, sources, tools, statusbar], cancels=[ev1, ev2, ev3])
+        btn_trans.click(
+            None, None, None, api_name=False,
+            js="() => {const o = document.querySelector('#mainrow').classList.toggle('side-open');"
+               "const b = document.querySelector('#btn-trans'); if (b) b.classList.toggle('on', o);}",
+        )
         demo.load(on_load, outputs=[tools, statusbar])
     demo.queue(default_concurrency_limit=4)
     return demo
