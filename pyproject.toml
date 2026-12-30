@@ -42,3 +42,8 @@ pythonpath = [
     "src/ecommerce_voucher_copilot/knowledge_base"
 ]
 testpaths = ["tests"]
+
+[dependency-groups]
+dev = [
+    "pytest-cov>=7.1.0",
+]

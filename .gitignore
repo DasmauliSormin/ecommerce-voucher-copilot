@@ -19,3 +19,4 @@ reports/app_errors.log
 reports/app_logs.jsonl
 reports/mcp_server_stderr.log
 reports/mcp_stderr.log
+.coverage
