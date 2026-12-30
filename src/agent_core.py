@@ -136,7 +136,7 @@ class VoucherWiseReActAgent:
 
                 tools_config = types.Tool(function_declarations=function_declarations)
                 contents: List[types.Content] = [
-                    types.Content(role="user", parts=[types.Part.from_text(text=user_query)])
+                    types.Content(role="user", parts=[types.Part.from_text(text=wrap_user_input(user_query))])
                 ]
 
                 if verbose:
