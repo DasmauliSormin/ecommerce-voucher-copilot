@@ -28,7 +28,7 @@ SRC_DIR = PROJECT_ROOT / "src"
 if str(SRC_DIR) not in sys.path:
     sys.path.insert(0, str(SRC_DIR))
 
-from agent_core import SYSTEM_INSTRUCTION, _clean_schema  # noqa: E402
+from agent_core import SYSTEM_INSTRUCTION, _clean_schema, wrap_user_input  # noqa: E402
 from citations import verify_citations  # noqa: E402
 from rag_tool import SIMILARITY_THRESHOLD, search_sop_knowledge_base  # noqa: E402
 
@@ -233,7 +233,7 @@ class VoucherWiseEngine:
             tools=[types.Tool(function_declarations=self._decls)],
             temperature=0.1,
         )
-        new_contents: List[types.Content] = [types.Content(role="user", parts=[types.Part.from_text(text=user_query)])]
+        new_contents: List[types.Content] = [types.Content(role="user", parts=[types.Part.from_text(text=wrap_user_input(user_query))])]
         contexts: List[Dict[str, Any]] = []
         seen_calls: set = set()
         steps_log: List[Dict[str, Any]] = []
