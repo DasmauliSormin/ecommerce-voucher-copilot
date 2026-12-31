@@ -41,7 +41,7 @@ def run_benchmark_comparison(vouchers_data: list, total_belanja: float):
     print(f"Cabang Terpangkas (Pruned) : {solver.pruned_count}")
     print(f"Waktu Komputasi            : {exec_time * 1000:.3f} ms")
     print("------------------------------------------------------------------------")
-    print("STATUS SOLVER: OPTIMAL (AC-3 + Backtracking MRV + Branch & Bound)")
+    print("STATUS SOLVER: OPTIMAL (Backtracking take/skip + pengecekan konsistensi)")
     print("------------------------------------------------------------------------")
 
     if not selected_vouchers or total_benefit == 0:
